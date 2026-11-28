@@ -21,6 +21,17 @@ Source keys: CS is the case study (UWE Bristol, 2026a), with the page number. Th
 
 ## Candidates that do not apply
 
+Each candidate in issue #181 applies and has a row above: data protection (LP01, LP04), payment rules and the sandbox limit (LP02), consumer rights (LP03), accessibility (LP05), professional practice (LP06, LP11), commission fairness (LP07), digital inclusion (LP08), food waste and surplus pricing (LP09), and allergen and food information (LP10). The group also checked the candidates below, which do not apply to the Task 1 models, or apply only if the design changes.
+
+| Candidate | Verdict | Reason | Related |
+|---|---|---|---|
+| Groceries Supply Code of Practice | Does not apply | This code only covers CMA-designated grocery retailers with a UK turnover over £1 billion (Groceries Code Adjudicator, no date). As the network (A05) is a small community initiative, it is not covered, though the code's fair-dealing principles remain a useful benchmark for the commission. | LP07 |
+| *Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018* | Does not apply | These regulations only cover public sector bodies. Because the network (A05) is a community initiative, its accessibility duties come under the *Equality Act 2010* instead. | LP05 |
+| European Accessibility Act (Directive (EU) 2019/882) | Does not apply | This is an EU law for products and services sold to consumers in EU member states. Since the network (A05) only sells within 20 miles of Bristol, it is not covered by this directive. | LP05 |
+| EU AI Act (Regulation (EU) 2024/1689) | Does not apply | The system contains no AI components and is not placed on the EU market. The group's own use of AI tools is a matter of professional practice instead. | LP11 |
+| *Payment Services Regulations 2017* | Avoided by design | If the network were to collect customer funds directly and hold them until the weekly settlement (P07), it could be classed as providing a payment service. The commercial agent exclusion only applies to businesses acting for one side, meaning that acting for both would likely require FCA authorisation (Financial Conduct Authority, no date). Instead, Task 2 should use a regulated payment provider (E01) to split each payment and pay the producers. | LP04, [settle-producer-payments.bpmn](../operational/settle-producer-payments.bpmn) |
+| *Online Safety Act 2023* | Not in Task 1, check in Task 2 | Ofcom lists online marketplaces among user-to-user services (Ofcom, 2025). FN1 and FN2 do not contain any user content, though producer listings (FR02) and any customer reviews in Task 2 could bring the network into scope. | FR02 |
+
 ## References
 
 BCS, The Chartered Institute for IT (2022) *BCS Code of Conduct*. Available at: https://www.bcs.org/media/2211/bcs-code-of-conduct.pdf (Accessed: 23 November 2026).
@@ -31,19 +42,35 @@ BCS, The Chartered Institute for IT (2022) *BCS Code of Conduct*. Available at: 
 
 *Data (Use and Access) Act 2025 (Commencement No. 6 and Transitional and Saving Provisions) Regulations 2026* (SI 2026/82). Available at: https://www.legislation.gov.uk/uksi/2026/82 (Accessed: 23 November 2026).
 
+*Directive (EU) 2019/882 of the European Parliament and of the Council of 17 April 2019 on the accessibility requirements for products and services*. Available at: https://eur-lex.europa.eu/eli/dir/2019/882/oj (Accessed: 27 November 2026).
+
 *Equality Act 2010*, c. 15. Available at: https://www.legislation.gov.uk/ukpga/2010/15/contents (Accessed: 25 November 2026).
+
+Financial Conduct Authority (no date) *Commercial agent exclusion (CAE)*. Available at: https://www.fca.org.uk/firms/commercial-agent-exclusion-cae (Accessed: 27 November 2026).
 
 GOV.UK (no date a) *Business records if you're self-employed: how long to keep your records*. Available at: https://www.gov.uk/self-employed-records/how-long-to-keep-your-records (Accessed: 28 November 2026).
 
 GOV.UK (no date b) *Running a limited company: company and accounting records*. Available at: https://www.gov.uk/running-a-limited-company/company-and-accounting-records (Accessed: 25 November 2026).
 
+Groceries Code Adjudicator (no date) *About us*. Available at: https://www.gov.uk/government/organisations/groceries-code-adjudicator/about (Accessed: 27 November 2026).
+
 HM Revenue & Customs (no date) *Selling goods or services on a digital platform*. Available at: https://www.gov.uk/guidance/selling-goods-or-services-on-a-digital-platform (Accessed: 24 November 2026).
+
+Ofcom (2025) *Online safety rules: what you need to know*. Available at: https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/online-safety-rules-what-you-need-to-know (Accessed: 28 November 2026).
+
+*Online Safety Act 2023*, c. 50. Available at: https://www.legislation.gov.uk/ukpga/2023/50/contents (Accessed: 27 November 2026).
+
+*Payment Services Regulations 2017* (SI 2017/752). Available at: https://www.legislation.gov.uk/uksi/2017/752/contents (Accessed: 28 November 2026).
 
 PCI Security Standards Council (2025) *How does an e-commerce merchant meet the SAQ A eligibility criteria for scripts? (FAQ 1588)*. Available at: https://www.pcisecuritystandards.org/faqs/1588/ (Accessed: 25 November 2026).
 
 *Platform Operators (Due Diligence and Reporting Requirements) Regulations 2023* (SI 2023/817). Available at: https://www.legislation.gov.uk/uksi/2023/817/contents (Accessed: 26 November 2026).
 
+*Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018* (SI 2018/952). Available at: https://www.legislation.gov.uk/uksi/2018/952/contents (Accessed: 28 November 2026).
+
 *Regulation (EU) 2016/679 (United Kingdom General Data Protection Regulation)*. Available at: https://www.legislation.gov.uk/eur/2016/679/contents (Accessed: 26 November 2026).
+
+*Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)*. Available at: https://eur-lex.europa.eu/eli/reg/2024/1689/oj (Accessed: 28 November 2026).
 
 Stripe (no date b) *Testing*. Available at: https://docs.stripe.com/testing (Accessed: 28 November 2026).
 
