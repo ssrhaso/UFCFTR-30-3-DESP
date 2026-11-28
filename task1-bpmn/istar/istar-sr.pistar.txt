@@ -2082,6 +2082,27 @@
       "type": "istar.DependencyLink",
       "source": "d00a033d-e8f5-558e-be8d-d64994afb06e",
       "target": "d3b1da05-b669-4702-8585-31b3738b5d62"
+    },
+    {
+      "id": "2f22d5e1-5731-4818-8fa3-94bdd6a380c5",
+      "type": "istar.ContributionLink",
+      "source": "13f28e66-f649-5386-ab9e-ae9be139552f",
+      "target": "bfd4bba1-b7f8-5eec-a917-e08b58d11e9b",
+      "label": "hurt"
+    },
+    {
+      "id": "b974e867-6ba6-4dc8-a62a-8268b8361ec0",
+      "type": "istar.ContributionLink",
+      "source": "5255569f-8a54-5555-bcd3-a042bfcea55c",
+      "target": "3aada161-37bc-5206-a21d-c75c0d7369b9",
+      "label": "hurt"
+    },
+    {
+      "id": "5c90c27b-b167-4cce-b29a-516904ad5e41",
+      "type": "istar.ContributionLink",
+      "source": "83603a69-3f10-580d-97ae-cc1a20a79e58",
+      "target": "d65b85f5-af80-512c-9af5-78b30dfb3bba",
+      "label": "hurt"
     }
   ],
   "display": {

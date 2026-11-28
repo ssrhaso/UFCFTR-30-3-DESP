@@ -359,6 +359,8 @@ Each row has one depender, one dependum and one dependee. The fifth column gives
 
 TN7 is the candidate tension "supplier transparency and reduced administration" of interactions.md (section 7.1).
 
+4.6 ([#153](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/153)) adds the hurt links inside the Customer, because iStar 2.0 allows a contribution only inside one actor: CU02 Buy through the marketplace hurts CU16 Quick delivery (TN4), CU10 Give payment details hurts CU13 Convenience (TN6), and CU07 Review and confirm order hurts CU15 Low supplier admin (TN7). The other side of each tension is the dependency in the column "Other side".
+
 ### 10.6 Definition of done of 4.2
 
 | Item (#149) | State |

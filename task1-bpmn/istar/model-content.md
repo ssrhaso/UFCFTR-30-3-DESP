@@ -181,6 +181,9 @@ CU18 and CU19 are in the SR model since 4.2 ([#149](https://github.com/ssrhaso/U
 | CU03 | CU15 | Break | Admin of many small suppliers is "prohibitively time-consuming" (CS p. 1) |
 | CU08 Amend unavailable items | CU13 | Hurt | Extra effort when stock runs out |
 | CU10 Give payment details | CU17 | Help | No card data in the forms (NFR03) |
+| CU02 Buy through the marketplace | CU16 Quick delivery | Hurt | At least 48 hours between the order and the delivery or collection (NFR07, TN4) |
+| CU10 Give payment details | CU13 Convenience | Hurt | An extra step at checkout for the payment details (TN6) |
+| CU07 Review and confirm order | CU15 Low supplier admin | Hurt | The customer still reviews a separate delivery or collection arrangement for each producer (B03, TN7) |
 
 **Qualifications** (4.2, [#149](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/149)):
 
@@ -358,10 +361,10 @@ In the SR model, each UC2 dependency of section 4 starts and ends at an element 
 | TN1 | The network needs its 5% commission, but the commission lowers producer income and can drive producers away | NW04 helps NW10 and hurts NW11. PR10 hurts PR12 | The commission is calculated openly and shown in the settlement statement (B13, NFR05, NFR08) |
 | TN2 | Customers and the platform need accurate stock and product data, but producers have little time and mixed skills | SD12. PR05 hurts PR11 | Simple forms in the words of the case study (NFR10). Stock check and reservation in FN1 |
 | TN3 | Reserving stock stops overselling, but abandoned checkouts hold stock that others could buy | MP13 and MP14 against MP26 and MP27 | A reservation with a time limit (B07, B08). The limit is open (S1) |
-| TN4 | Producers need 48 hours to prepare, but customers may want quick delivery | SD15 against CU16 | Arrangement dates are at least 48 hours ahead (B04). The confirmation states the dates (M07) |
+| TN4 | Producers need 48 hours to prepare, but customers may want quick delivery | SD15 against CU16. CU02 hurts CU16 | Arrangement dates are at least 48 hours ahead (B04). The confirmation states the dates (M07) |
 | TN5 | Retrying a failed payment keeps the sale, but the customer waits | MP24 against MP28 and MP29 | A limited retry policy, then cancellation and stock release (B12, B17). The limits are open (S3) |
-| TN6 | Payment must be secure and compliant, but easy for customers | SD06, MP16, MP30, SD31 | The customer gives payment details with no card data, and the payment reference comes from the payment service (NFR02, NFR03) |
-| TN7 | One checkout for many producers is convenient, but each producer keeps its own delivery or collection responsibilities | SD05, SD13, CU15 | The order is split by producer, and the confirmation lists each producer's arrangement (B03, B06, M07) |
+| TN6 | Payment must be secure and compliant, but easy for customers | SD06, MP16, MP30, SD31. CU10 helps CU17 and hurts CU13 | The customer gives payment details with no card data, and the payment reference comes from the payment service (NFR02, NFR03) |
+| TN7 | One checkout for many producers is convenient, but each producer keeps its own delivery or collection responsibilities | SD05, SD13, CU15. CU02 helps CU15, and CU07 hurts CU15 | The order is split by producer, and the confirmation lists each producer's arrangement (B03, B06, M07) |
 | TN8 | Quality incident handling protects customers, but incident requests and product suspensions put a load on producers | NW07 helps NW14 and hurts NW11 | None in FN1 or FN2. P08 belongs to Use Case 3, which the group did not choose |
 | TN9 | The network must comply with data protection and financial regulations, but compliance adds cost | NW19 is the means for NW09. NW09 helps NW14 and hurts NW10 | FN2 keeps no card data and records each payment attempt (NFR03, NFR08) |
 
