@@ -386,7 +386,7 @@
         },
         {
           "id": "5255569f-8a54-5555-bcd3-a042bfcea55c",
-          "text": "Give sandbox payment reference",
+          "text": "Give payment details",
           "type": "istar.Task",
           "x": 1148,
           "y": 1716,
@@ -782,7 +782,7 @@
       "customProperties": {
         "ID": "SD06",
         "Source": "NFR03, B10",
-        "Depender note": "Starts at \"Give sandbox payment reference\" since task 4.2 (#149). Before, it started at \"Safe payment and personal data\". iStar 2.0 does not allow a refined or contributed element as a depender (iStar 2.0 Guide, page 14), so the dependency starts at a leaf task.",
+        "Depender note": "Starts at \"Give payment details\" since task 4.2 (#149). Before, it started at \"Safe payment and personal data\". iStar 2.0 does not allow a refined or contributed element as a depender (iStar 2.0 Guide, page 14), so the dependency starts at a leaf task.",
         "OpenOME source": "sr-model-draft.ood",
         "OpenOME depender element": "Safe payment and personal data"
       },
@@ -791,13 +791,13 @@
     },
     {
       "id": "55d41a0f-13da-51f9-9f85-96a687020ce5",
-      "text": "Sandbox payment reference",
-      "type": "istar.Resource",
+      "text": "Give payment details",
+      "type": "istar.Task",
       "x": 1548,
       "y": 1860,
       "customProperties": {
         "ID": "SD09",
-        "Source": "B10, NFR03 (no card data)",
+        "Source": "O05, B10, NFR03 (no card data)",
         "OpenOME source": "sr-model-draft.ood"
       },
       "source": "d00a033d-e8f5-558e-be8d-d64994afb06e",
@@ -812,7 +812,7 @@
       "customProperties": {
         "ID": "SD04",
         "Source": "M07, B14",
-        "Depender note": "Starts at \"Give sandbox payment reference\" since task 4.2 (#149). Before, it started at \"Pay for the order\". iStar 2.0 does not allow a refined or contributed element as a depender (iStar 2.0 Guide, page 14), so the dependency starts at a leaf task.",
+        "Depender note": "Starts at \"Give payment details\" since task 4.2 (#149). Before, it started at \"Pay for the order\". iStar 2.0 does not allow a refined or contributed element as a depender (iStar 2.0 Guide, page 14), so the dependency starts at a leaf task.",
         "OpenOME source": "sr-model-draft.ood",
         "OpenOME depender element": "Pay for the order"
       },
@@ -1026,8 +1026,8 @@
       "id": "15092140-6c46-5d45-b177-f5d2883c74c2",
       "text": "Payment processed",
       "type": "istar.Goal",
-      "x": 1532,
-      "y": 1428,
+      "x": 1547,
+      "y": 1423,
       "customProperties": {
         "OpenOME source": "sr-model-draft.ood"
       },
@@ -1118,6 +1118,19 @@
       },
       "source": "1870af2f-da82-5891-a268-ac34fa3d8253",
       "target": "05db5b6d-9981-52b4-8cd1-86dbff857d78"
+    },
+    {
+      "id": "d3b1da05-b669-4702-8585-31b3738b5d62",
+      "text": "Payment reference",
+      "type": "istar.Resource",
+      "x": 1399,
+      "y": 1470,
+      "customProperties": {
+        "ID": "SD43",
+        "Source": "M06, NFR01, NFR08"
+      },
+      "source": "d00a033d-e8f5-558e-be8d-d64994afb06e",
+      "target": "2497f8d9-3be8-50ad-83c5-4a0001f8f529"
     }
   ],
   "links": [
@@ -2057,6 +2070,39 @@
       "type": "istar.DependencyLink",
       "source": "c03f1f0f-e377-5e8c-9cc5-9031795cf128",
       "target": "05db5b6d-9981-52b4-8cd1-86dbff857d78"
+    },
+    {
+      "id": "f7fb66ad-201a-4a15-9a8b-f9682b13f15f",
+      "type": "istar.DependencyLink",
+      "source": "d3b1da05-b669-4702-8585-31b3738b5d62",
+      "target": "2497f8d9-3be8-50ad-83c5-4a0001f8f529"
+    },
+    {
+      "id": "421b6e24-b268-463b-b51f-673d62e4c5a5",
+      "type": "istar.DependencyLink",
+      "source": "d00a033d-e8f5-558e-be8d-d64994afb06e",
+      "target": "d3b1da05-b669-4702-8585-31b3738b5d62"
+    },
+    {
+      "id": "2f22d5e1-5731-4818-8fa3-94bdd6a380c5",
+      "type": "istar.ContributionLink",
+      "source": "13f28e66-f649-5386-ab9e-ae9be139552f",
+      "target": "bfd4bba1-b7f8-5eec-a917-e08b58d11e9b",
+      "label": "hurt"
+    },
+    {
+      "id": "b974e867-6ba6-4dc8-a62a-8268b8361ec0",
+      "type": "istar.ContributionLink",
+      "source": "5255569f-8a54-5555-bcd3-a042bfcea55c",
+      "target": "3aada161-37bc-5206-a21d-c75c0d7369b9",
+      "label": "hurt"
+    },
+    {
+      "id": "5c90c27b-b167-4cce-b29a-516904ad5e41",
+      "type": "istar.ContributionLink",
+      "source": "83603a69-3f10-580d-97ae-cc1a20a79e58",
+      "target": "d65b85f5-af80-512c-9af5-78b30dfb3bba",
+      "label": "hurt"
     }
   ],
   "display": {
@@ -2483,7 +2529,7 @@
       "height": 44
     },
     "55d41a0f-13da-51f9-9f85-96a687020ce5": {
-      "backgroundColor": "#D9CCF2",
+      "backgroundColor": "#B9DCFA",
       "width": 110,
       "height": 44
     },
@@ -2682,6 +2728,11 @@
       "width": 110,
       "height": 44,
       "backgroundColor": "#F9C6D7"
+    },
+    "d3b1da05-b669-4702-8585-31b3738b5d62": {
+      "backgroundColor": "#D9CCF2",
+      "width": 110,
+      "height": 44
     }
   },
   "tool": "pistar.2.1.0",
