@@ -104,11 +104,8 @@ async def identify_producers(job: Job) -> dict:
         product = mock.CATALOGUE[line["productId"]]
         producers.setdefault(product["producerId"], {"producerId": product["producerId"],
                                                      "producerName": product["producerName"]})
-    in_basket = {line["productId"] for line in basket}
-    suggestions = [p["productName"] for pid, p in mock.CATALOGUE.items()
-                   if p["producerId"] in producers and pid not in in_basket and p["stock"] > 0][:3]
     info(job, f"{len(producers)} producers: {', '.join(p['producerName'] for p in producers.values())}")
-    return {"producers": list(producers.values()), "addOnSuggestions": suggestions}
+    return {"producers": list(producers.values())}
 
 
 @router.task(task_type="determine-arrangements")

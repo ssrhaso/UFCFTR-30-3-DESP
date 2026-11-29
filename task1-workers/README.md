@@ -115,7 +115,7 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `check-stock` | FN1 | Check stock | `basket`, and after an amendment `amendDecision`, `unavailableItems`, `substitutes`, `acceptedSubstitutes` | `allAvailable`, `unavailableItems`, and after an amendment `basket` | `STOCK_SERVICE_UNAVAILABLE` |
 | `reserve-stock` | FN1 | Reserve stock | `basket` | `reservationId`, `reservationExpiresAt`, `reservationReminderAt` | `INSUFFICIENT_STOCK`, `STOCK_SERVICE_UNAVAILABLE` |
 | `find-substitutes` | FN1 | Find substitutes from other producers | `unavailableItems` | `unavailableItems`, `substitutes` | None |
-| `identify-producers` | FN1 | Identify producers | `basket` | `producers`, `addOnSuggestions` | None |
+| `identify-producers` | FN1 | Identify producers | `basket` | `producers` | None |
 | `determine-arrangements` | FN1 | Determine delivery or collection per producer | `producers`, `postcode` | `arrangements` | None |
 | `calculate-food-miles` | FN1 | Calculate food miles | `postcode`, `producers` | `foodMiles`, only when there is a postcode | None |
 | `calculate-order-total` | FN1 | Calculate order total with surplus discounts | `basket` | `orderLines`, `orderTotal` | None |
