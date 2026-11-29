@@ -51,8 +51,8 @@ The scope is section 4.3 of [functionalities.md](../../requirements/scope/functi
 |---|---|
 | The customer selects a sandbox payment option | User task "Give payment details", form `payment-details` |
 | After a decline, the customer retries or cancels (O03, O04) | User task "Choose to retry or cancel", form `retry-or-cancel`, gateway "Retry?" |
-| The system submits the payment and reads the response (M05, M06) | Send task "Send payment request" (`submit-payment`), event-based gateway "Payment result?", message events "Payment confirmed" and "Payment declined" |
-| Confirm the order, update the stock, notify each producer (M07, M08, M09, R07) | "Confirm order" (`confirm-order`), "Update stock" (`update-stock`), multi-instance sub-process "Notify each producer" (`notify-producer`) |
+| The system submits the payment and reads the response (M05, M06) | Send task "Send payment request" (`g5-submit-payment`), event-based gateway "Payment result?", message events "Payment confirmed" and "Payment declined" |
+| Confirm the order, update the stock, notify each producer (M07, M08, M09, R07) | "Confirm order" (`g5-confirm-order`), "Update stock" (`g5-update-stock`), multi-instance sub-process "Notify each producer" (`g5-notify-producer`) |
 | The payment result: success, decline or service unavailable | The three branches of "Payment result?", the error boundary event "Payment service unavailable" and the gateway "Payment successful?" |
 | The amount of each producer and the 5% commission | Script task "Calculate producer amounts and commission" (FEEL) |
 | The retry limits and the action after the last attempt (S3) | Gateways "Decline limit reached?" and "Try again?", with the counters `declineCount` and `unavailableCount` |
@@ -85,17 +85,17 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 |---|---|---|---|
 | `orderId` | String | FN1 (input) | Both forms, the workers, the correlation key of both messages |
 | `customerId` | String | FN1 (input) | The assignee of both user tasks |
-| `orderTotal` | Number (GBP) | FN1 (input) | The script task, form `payment-details`, `submit-payment` |
+| `orderTotal` | Number (GBP) | FN1 (input) | The script task, form `payment-details`, `g5-submit-payment` |
 | `producerOrders` | List of contexts: `producerOrderId`, `producerId`, `subtotal` | FN1 (input) | The script task, the input collection of "Notify each producer" |
 | `reservationExpiresAt` | String, ISO 8601 date and time | FN1 (input) | The timer "Reservation expired" |
-| `paymentSplit` | Context: `producerAmounts` (list) and `commission` | The script task | `record-payment` |
-| `paymentMethod` | String, for example `pm_card_visa` | Form `payment-details` | `submit-payment` |
+| `paymentSplit` | Context: `producerAmounts` (list) and `commission` | The script task | `g5-record-payment` |
+| `paymentMethod` | String, for example `pm_card_visa` | Form `payment-details` | `g5-submit-payment` |
 | `declineCount` | Number. Local to "Take payment" (starts at 0) | "Payment declined" | "Decline limit reached?", form `retry-or-cancel` |
 | `unavailableCount` | Number. Local to "Take payment" (starts at 0) | "Payment service unavailable", "No answer in 5 minutes" | "Try again?" |
 | `retryChoice` | String: `RETRY` or `CANCEL` | Form `retry-or-cancel` | "Retry?" |
-| `paymentStatus` | String: `SUCCEEDED`, `DECLINED`, `SERVICE_UNAVAILABLE` or `RESERVATION_EXPIRED` | The message events, the boundary event, the timer and the event sub-process | "Payment successful?", `cancel-order`, `notify-customer` |
-| `paymentReference` | String: the sandbox payment ID | The message `payment-confirmed` | `record-payment` |
-| `producerOrder` | Context: one element of `producerOrders` | "Notify each producer" (input element) | `notify-producer`. Local to each instance |
+| `paymentStatus` | String: `SUCCEEDED`, `DECLINED`, `SERVICE_UNAVAILABLE` or `RESERVATION_EXPIRED` | The message events, the boundary event, the timer and the event sub-process | "Payment successful?", `g5-cancel-order`, `g5-notify-customer` |
+| `paymentReference` | String: the sandbox payment ID | The message `payment-confirmed` | `g5-record-payment` |
+| `producerOrder` | Context: one element of `producerOrders` | "Notify each producer" (input element) | `g5-notify-producer`. Local to each instance |
 
 **Example of the start variables** (the script task gives 28.50 + 17.67 for the producers and 2.43 commission, which is 5% of 48.60):
 
@@ -118,9 +118,9 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 |---|---|---|
 | Message | `payment-confirmed` | Correlation key `=orderId`. The payload gives `paymentReference` |
 | Message | `payment-declined` | Correlation key `=orderId` |
-| Error | `PAYMENT_SERVICE_UNAVAILABLE` | Thrown by `submit-payment` after its job retries |
-| Error | `STOCK_UPDATE_FAILED` | Thrown by `update-stock` after its job retries |
-| Error | `NOTIFICATION_FAILED` | Thrown by `notify-producer` after its job retries |
+| Error | `PAYMENT_SERVICE_UNAVAILABLE` | Thrown by `g5-submit-payment` after its job retries |
+| Error | `STOCK_UPDATE_FAILED` | Thrown by `g5-update-stock` after its job retries |
+| Error | `NOTIFICATION_FAILED` | Thrown by `g5-notify-producer` after its job retries |
 | Timer | "No answer in 5 minutes" | `PT5M` |
 | Timer | "Wait before the next attempt" | `PT1M` |
 | Timer | "Reservation expired" | `=reservationExpiresAt` |
@@ -129,19 +129,21 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 
 Each service task has 3 job retries. A worker throws a BPMN error only where the model has a boundary event for it. Other failures raise an incident.
 
+All groups of the module share one cluster, and other groups use the same plain job type names. Each job type of FN2 has the prefix `g5-`, so that no worker of another group takes its jobs.
+
 | Job type | Task | Rule |
 |---|---|---|
-| `submit-payment` | Send payment request | Send `paymentMethod` and `orderTotal` to the sandbox or mock, with `orderId` as the idempotency key. Record the attempt (NFR08). The answer arrives later as a message. If the service cannot be reached, throw `PAYMENT_SERVICE_UNAVAILABLE`. The mock payment service gives its result from `paymentMethod`: `pm_card_visa` publishes `payment-confirmed` with `paymentReference`, `pm_card_chargeDeclined` publishes `payment-declined`, `pm_simulate_unavailable` makes the worker throw `PAYMENT_SERVICE_UNAVAILABLE`, and `pm_simulate_no_answer` accepts the request and sends no message. Both messages use `orderId` as the correlation key |
-| `refund-payment` | Refund payment | Compensation handler. If the service took a payment, request a refund (O07) and record the result (O08) |
-| `confirm-order` | Confirm order | Mark the order as paid. Send the order confirmation (M07) |
-| `update-stock` | Update stock | Turn the reservation into a sale. On failure, throw `STOCK_UPDATE_FAILED` |
-| `record-stock-discrepancy` | Record stock discrepancy | Record the order and the items for a correction by hand |
-| `notify-producer` | Notify producer | Ask the notification service to tell the producer of `producerOrder` (M08, M09). On failure, throw `NOTIFICATION_FAILED` |
-| `record-failed-notification` | Record failed notification | Record the producer order for the network admin |
-| `record-payment` | Record payment for settlement | Store `paymentReference` and `paymentSplit` for the weekly settlement (P07, R09) |
-| `release-stock` | Release stock | Release the reservation of each item |
-| `cancel-order` | Cancel order | Mark the order and its producer orders as cancelled, with `paymentStatus` as the reason |
-| `notify-customer` | Tell the customer | Tell the customer that the order is cancelled, and why (O06) |
+| `g5-submit-payment` | Send payment request | Send `paymentMethod` and `orderTotal` to the sandbox or mock, with `orderId` as the idempotency key. Record the attempt (NFR08). The answer arrives later as a message. If the service cannot be reached, throw `PAYMENT_SERVICE_UNAVAILABLE`. The mock payment service gives its result from `paymentMethod`: `pm_card_visa` publishes `payment-confirmed` with `paymentReference`, `pm_card_chargeDeclined` publishes `payment-declined`, `pm_simulate_unavailable` makes the worker throw `PAYMENT_SERVICE_UNAVAILABLE`, and `pm_simulate_no_answer` accepts the request and sends no message. Both messages use `orderId` as the correlation key |
+| `g5-refund-payment` | Refund payment | Compensation handler. If the service took a payment, request a refund (O07) and record the result (O08) |
+| `g5-confirm-order` | Confirm order | Mark the order as paid. Send the order confirmation (M07) |
+| `g5-update-stock` | Update stock | Turn the reservation into a sale. On failure, throw `STOCK_UPDATE_FAILED` |
+| `g5-record-stock-discrepancy` | Record stock discrepancy | Record the order and the items for a correction by hand |
+| `g5-notify-producer` | Notify producer | Ask the notification service to tell the producer of `producerOrder` (M08, M09). On failure, throw `NOTIFICATION_FAILED` |
+| `g5-record-failed-notification` | Record failed notification | Record the producer order for the network admin |
+| `g5-record-payment` | Record payment for settlement | Store `paymentReference` and `paymentSplit` for the weekly settlement (P07, R09) |
+| `g5-release-stock` | Release stock | Release the reservation of each item |
+| `g5-cancel-order` | Cancel order | Mark the order and its producer orders as cancelled, with `paymentStatus` as the reason |
+| `g5-notify-customer` | Tell the customer | Tell the customer that the order is cancelled, and why (O06) |
 
 The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declined` when the answer arrives.
 

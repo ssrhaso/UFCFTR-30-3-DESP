@@ -27,10 +27,10 @@ The folder is outside `task1-bpmn/`, because Camunda reads each `.json` file in 
 
 | File | Content |
 |---|---|
-| `handlers.py` | One handler for each of the 20 job types |
+| `handlers.py` | The handlers of the 22 job types: 11 for FN1 and 11 for FN2 |
 | `mock_services.py` | The mock catalogue (5 products, 3 producers) and the mock services |
-| `worker.py` | Runs all the handlers until you press Ctrl+C |
-| `deploy.py` | Deploys both processes and their four forms in one deployment |
+| `worker.py` | Runs the handlers of one process until you press Ctrl+C: `python worker.py order` or `python worker.py payment` |
+| `deploy.py` | Deploys both processes and their four forms in one deployment. `python deploy.py order` or `python deploy.py payment` deploys one process and its two forms |
 | `start.py` | Starts a test instance of either process |
 | `check.py` | Offline checks. No cluster is necessary |
 | `tests/test_workers.py` | Unit tests with pytest. No cluster is necessary |
@@ -70,8 +70,8 @@ Use one of these two methods:
 
 ## 6. Run the main path
 
-1. Start the workers in one terminal: `python worker.py`. Keep this terminal open.
-2. In a second terminal, start FN1: `python start.py order`.
+1. Start the workers in two terminals: `python worker.py order` and `python worker.py payment`. Keep both terminals open.
+2. In a third terminal, start FN1: `python start.py order`.
 3. In Tasklist, open "Review and confirm order". Check the order lines, the total and the food miles. Select **Confirm**.
 4. In Operate, check that the instance ended at "Order awaiting payment". Take a screenshot.
 5. Start FN2: `python start.py payment`.
@@ -108,6 +108,8 @@ A mock service that is down fails the job until no retries remain. Then the work
 
 Each job type has one handler in `handlers.py`. `python -m pytest` checks that each job type of both diagrams has a handler.
 
+All groups of the module share one cluster, and other groups use the same plain job type names. Thus each FN2 job type has the prefix `g5-` (`FN2_PREFIX` in `handlers.py`), and `python worker.py payment` serves only these job types. The FN1 job types still have the plain names.
+
 | Job type | Process | Task | Reads | Sets | BPMN error |
 |---|---|---|---|---|---|
 | `check-stock` | FN1 | Check stock | `basket`, and after an amendment `amendDecision`, `unavailableItems`, `substitutes`, `acceptedSubstitutes` | `allAvailable`, `unavailableItems`, and after an amendment `basket` | `STOCK_SERVICE_UNAVAILABLE` |
@@ -119,14 +121,14 @@ Each job type has one handler in `handlers.py`. `python -m pytest` checks that e
 | `calculate-order-total` | FN1 | Calculate order total with surplus discounts | `basket` | `orderLines`, `orderTotal` | None |
 | `create-order` | FN1 | Create marketplace order | None | `orderId` | None |
 | `split-order` | FN1 | Split into producer order elements | `orderId`, `orderLines` | `producerOrders` | None |
-| `release-stock` | FN1, FN2 | Release stock | `reservationId` | None | None |
-| `notify-customer` | FN1, FN2 | Send hold reminder, Tell customer that checkout is unavailable, Tell the customer | `customerId`, `reservationExpiresAt`, `orderId`, `paymentStatus` | None | None |
-| `submit-payment` | FN2 | Send payment request | `orderId`, `paymentMethod`, `orderTotal` | `lastPaymentAttempt`. The mock then publishes `payment-confirmed` (with `paymentReference`) or `payment-declined`, with `orderId` as the correlation key | `PAYMENT_SERVICE_UNAVAILABLE` |
-| `refund-payment` | FN2 | Refund payment (compensation) | `paymentReference` | `refundStatus` | None |
-| `confirm-order` | FN2 | Confirm order | `orderId` | `orderStatus` | None |
-| `update-stock` | FN2 | Update stock | `reservationId` | None | `STOCK_UPDATE_FAILED` |
-| `record-stock-discrepancy` | FN2 | Record stock discrepancy | `orderId` | None | None |
-| `notify-producer` | FN2 | Notify producer | `producerOrder` | None | `NOTIFICATION_FAILED` |
-| `record-failed-notification` | FN2 | Record failed notification | `producerOrder` | None | None |
-| `record-payment` | FN2 | Record payment for settlement | `paymentReference`, `paymentSplit` | `settlementRecordId` | None |
-| `cancel-order` | FN2 | Cancel order | `orderId`, `paymentStatus` | `orderStatus` | None |
+| `release-stock` (FN1), `g5-release-stock` (FN2) | FN1, FN2 | Release stock | `reservationId` | None | None |
+| `notify-customer` (FN1), `g5-notify-customer` (FN2) | FN1, FN2 | Send hold reminder, Tell customer that checkout is unavailable, Tell the customer | `customerId`, `reservationExpiresAt`, `orderId`, `paymentStatus` | None | None |
+| `g5-submit-payment` | FN2 | Send payment request | `orderId`, `paymentMethod`, `orderTotal` | `lastPaymentAttempt`. The mock then publishes `payment-confirmed` (with `paymentReference`) or `payment-declined`, with `orderId` as the correlation key | `PAYMENT_SERVICE_UNAVAILABLE` |
+| `g5-refund-payment` | FN2 | Refund payment (compensation) | `paymentReference` | `refundStatus` | None |
+| `g5-confirm-order` | FN2 | Confirm order | `orderId` | `orderStatus` | None |
+| `g5-update-stock` | FN2 | Update stock | `reservationId` | None | `STOCK_UPDATE_FAILED` |
+| `g5-record-stock-discrepancy` | FN2 | Record stock discrepancy | `orderId` | None | None |
+| `g5-notify-producer` | FN2 | Notify producer | `producerOrder` | None | `NOTIFICATION_FAILED` |
+| `g5-record-failed-notification` | FN2 | Record failed notification | `producerOrder` | None | None |
+| `g5-record-payment` | FN2 | Record payment for settlement | `paymentReference`, `paymentSplit` | `settlementRecordId` | None |
+| `g5-cancel-order` | FN2 | Cancel order | `orderId`, `paymentStatus` | `orderStatus` | None |

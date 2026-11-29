@@ -1,10 +1,11 @@
-"""Deploy process_order and process_payment, with their four forms, in one deployment.
+"""Deploy process_order and process_payment with their forms, or only one of the two.
 
 By default the files come from the branch origin/main (run "git fetch" first), so the
 local branch does not matter. Use --dir to deploy the files of a folder instead.
 
-    python deploy.py
-    python deploy.py --dir ../task1-bpmn/operational
+    python deploy.py                 both processes and their four forms
+    python deploy.py payment         only process_payment and its two forms
+    python deploy.py payment --dir ../task1-bpmn/operational
 """
 
 import argparse
@@ -17,31 +18,33 @@ from pyzeebe import ZeebeClient
 
 from connection import create_channel
 
-RESOURCES = [
-    "process-order.bpmn", "form-review-order.form", "form-amend-order.form",
-    "process-payment.bpmn", "payment-details.form", "retry-or-cancel.form",
-]
+PROCESSES = {
+    "order": ["process-order.bpmn", "form-review-order.form", "form-amend-order.form"],
+    "payment": ["process-payment.bpmn", "payment-details.form", "retry-or-cancel.form"],
+}
+RESOURCES = PROCESSES["order"] + PROCESSES["payment"]
 REPO = Path(__file__).resolve().parent.parent
 FOLDER = "task1-bpmn/operational"
 
 
-def export_from_git(ref: str, target: Path) -> None:
-    for name in RESOURCES:
+def export_from_git(ref: str, target: Path, names: list) -> None:
+    for name in names:
         data = subprocess.run(["git", "-C", str(REPO), "show", f"{ref}:{FOLDER}/{name}"],
                               capture_output=True, check=True).stdout
         (target / name).write_bytes(data)
 
 
 async def main(args) -> None:
+    names = PROCESSES[args.process] if args.process else RESOURCES
     with tempfile.TemporaryDirectory() as tmp:
         if args.dir:
             folder = Path(args.dir)
         else:
             folder = Path(tmp)
-            export_from_git(args.ref, folder)
+            export_from_git(args.ref, folder, names)
             print(f"Files taken from {args.ref}:{FOLDER}")
         client = ZeebeClient(create_channel())
-        response = await client.deploy_resource(*[folder / name for name in RESOURCES])
+        response = await client.deploy_resource(*[folder / name for name in names])
 
     print(f"Deployment key {response.key}")
     for item in response.deployments:
@@ -51,6 +54,7 @@ async def main(args) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("process", nargs="?", choices=["order", "payment"], help="deploy only this process")
     parser.add_argument("--ref", default="origin/main", help="git ref to take the files from (default origin/main)")
     parser.add_argument("--dir", help="folder with the files, instead of a git ref")
     asyncio.run(main(parser.parse_args()))

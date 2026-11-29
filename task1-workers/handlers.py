@@ -19,6 +19,14 @@ import mock_services as mock
 router = ZeebeTaskRouter()
 log = logging.getLogger("workers")
 
+# all groups of the module share one cluster, and other groups use the same job type names
+# (submit-payment, confirm-order). the fn2 job types have the group prefix, so no other worker takes them
+FN2_PREFIX = "g5-"
+
+
+def fn2(job_type: str) -> str:
+    return FN2_PREFIX + job_type
+
 _client: ZeebeClient | None = None
 _background: set = set()
 payment_attempts: list = []  # record of each payment attempt (NFR08)
@@ -162,14 +170,16 @@ async def split_order(job: Job) -> dict:
     return {"producerOrders": producer_orders}
 
 
-# shared by FN1 and FN2
+# shared by FN1 and FN2. FN1 uses the plain job type, FN2 the prefixed one
 
+@router.task(task_type=fn2("release-stock"))
 @router.task(task_type="release-stock")
 async def release_stock(job: Job) -> dict:
     info(job, f"reservation {job.variables.get('reservationId')} released")
     return {}
 
 
+@router.task(task_type=fn2("notify-customer"))
 @router.task(task_type="notify-customer")
 async def notify_customer(job: Job) -> dict:
     v = job.variables
@@ -196,7 +206,7 @@ async def _answer_later(order_id: str, result: str, reference: str) -> None:
     log.info("%-15s %s | %-26s %s", "payment service", order_id, "message", f"{name} published ({reference})")
 
 
-@router.task(task_type="submit-payment")
+@router.task(task_type=fn2("submit-payment"))
 async def submit_payment(job: Job) -> dict:
     v = job.variables
     if mock.payment_service_down():
@@ -221,7 +231,7 @@ async def submit_payment(job: Job) -> dict:
     return {"lastPaymentAttempt": reference}
 
 
-@router.task(task_type="refund-payment")
+@router.task(task_type=fn2("refund-payment"))
 async def refund_payment(job: Job) -> dict:
     reference = job.variables.get("paymentReference")
     status = "REFUNDED" if reference else "NOTHING_TO_REFUND"
@@ -229,13 +239,13 @@ async def refund_payment(job: Job) -> dict:
     return {"refundStatus": status}
 
 
-@router.task(task_type="confirm-order")
+@router.task(task_type=fn2("confirm-order"))
 async def confirm_order(job: Job) -> dict:
     info(job, f"order {job.variables.get('orderId')} confirmed, confirmation sent to the customer")
     return {"orderStatus": "CONFIRMED"}
 
 
-@router.task(task_type="update-stock")
+@router.task(task_type=fn2("update-stock"))
 async def update_stock(job: Job) -> dict:
     if mock.stock_update_fails():
         service_failure(job, "STOCK_UPDATE_FAILED", "stock update")
@@ -243,13 +253,13 @@ async def update_stock(job: Job) -> dict:
     return {}
 
 
-@router.task(task_type="record-stock-discrepancy")
+@router.task(task_type=fn2("record-stock-discrepancy"))
 async def record_stock_discrepancy(job: Job) -> dict:
     info(job, f"stock discrepancy recorded for order {job.variables.get('orderId')}")
     return {}
 
 
-@router.task(task_type="notify-producer")
+@router.task(task_type=fn2("notify-producer"))
 async def notify_producer(job: Job) -> dict:
     producer_order = job.variables.get("producerOrder") or {}
     if mock.notification_fails_for(producer_order.get("producerId")):
@@ -258,14 +268,14 @@ async def notify_producer(job: Job) -> dict:
     return {}
 
 
-@router.task(task_type="record-failed-notification")
+@router.task(task_type=fn2("record-failed-notification"))
 async def record_failed_notification(job: Job) -> dict:
     producer_order = job.variables.get("producerOrder") or {}
     info(job, f"failed notification recorded for {producer_order.get('producerOrderId')}")
     return {}
 
 
-@router.task(task_type="record-payment")
+@router.task(task_type=fn2("record-payment"))
 async def record_payment(job: Job) -> dict:
     v = job.variables
     split = v.get("paymentSplit") or {}
@@ -273,7 +283,7 @@ async def record_payment(job: Job) -> dict:
     return {"settlementRecordId": mock.new_id("SET")}
 
 
-@router.task(task_type="cancel-order")
+@router.task(task_type=fn2("cancel-order"))
 async def cancel_order(job: Job) -> dict:
     info(job, f"order {job.variables.get('orderId')} cancelled, reason {job.variables.get('paymentStatus')}")
     return {"orderStatus": "CANCELLED"}

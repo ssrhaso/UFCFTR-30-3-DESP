@@ -48,7 +48,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -79,35 +79,35 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ConfirmOrder",
-            "jobType": "confirm-order"
+            "jobType": "g5-confirm-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_RecordPayment",
-            "jobType": "record-payment"
+            "jobType": "g5-record-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_UpdateStock",
-            "jobType": "update-stock"
+            "jobType": "g5-update-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         }
       ],
@@ -279,7 +279,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -319,7 +319,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -345,35 +345,35 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ConfirmOrder",
-            "jobType": "confirm-order"
+            "jobType": "g5-confirm-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_RecordPayment",
-            "jobType": "record-payment"
+            "jobType": "g5-record-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_UpdateStock",
-            "jobType": "update-stock"
+            "jobType": "g5-update-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         }
       ],
@@ -565,7 +565,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -596,21 +596,21 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ReleaseStock",
-            "jobType": "release-stock"
+            "jobType": "g5-release-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_CancelOrder",
-            "jobType": "cancel-order"
+            "jobType": "g5-cancel-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyCustomer",
-            "jobType": "notify-customer"
+            "jobType": "g5-notify-customer"
           }
         }
       ],
@@ -761,7 +761,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -801,7 +801,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -843,7 +843,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -867,21 +867,21 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ReleaseStock",
-            "jobType": "release-stock"
+            "jobType": "g5-release-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_CancelOrder",
-            "jobType": "cancel-order"
+            "jobType": "g5-cancel-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyCustomer",
-            "jobType": "notify-customer"
+            "jobType": "g5-notify-customer"
           }
         }
       ],
@@ -1033,7 +1033,7 @@
           "type": "THROW_BPMN_ERROR_FROM_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           },
           "errorCode": "PAYMENT_SERVICE_UNAVAILABLE"
         },
@@ -1041,7 +1041,7 @@
           "type": "THROW_BPMN_ERROR_FROM_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           },
           "errorCode": "PAYMENT_SERVICE_UNAVAILABLE"
         },
@@ -1049,21 +1049,21 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ReleaseStock",
-            "jobType": "release-stock"
+            "jobType": "g5-release-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_CancelOrder",
-            "jobType": "cancel-order"
+            "jobType": "g5-cancel-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyCustomer",
-            "jobType": "notify-customer"
+            "jobType": "g5-notify-customer"
           }
         }
       ],
@@ -1215,7 +1215,7 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
@@ -1241,42 +1241,42 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ConfirmOrder",
-            "jobType": "confirm-order"
+            "jobType": "g5-confirm-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_RecordPayment",
-            "jobType": "record-payment"
+            "jobType": "g5-record-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_UpdateStock",
-            "jobType": "update-stock"
+            "jobType": "g5-update-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyProducer",
-            "jobType": "notify-producer"
+            "jobType": "g5-notify-producer"
           }
         }
       ],
@@ -1448,35 +1448,35 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_RefundPayment",
-            "jobType": "refund-payment"
+            "jobType": "g5-refund-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ReleaseStock",
-            "jobType": "release-stock"
+            "jobType": "g5-release-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_CancelOrder",
-            "jobType": "cancel-order"
+            "jobType": "g5-cancel-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyCustomer",
-            "jobType": "notify-customer"
+            "jobType": "g5-notify-customer"
           }
         }
       ],
@@ -1629,49 +1629,49 @@
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_SubmitPayment",
-            "jobType": "submit-payment"
+            "jobType": "g5-submit-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_RefundPayment",
-            "jobType": "refund-payment"
+            "jobType": "g5-refund-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_RefundPayment",
-            "jobType": "refund-payment"
+            "jobType": "g5-refund-payment"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_ReleaseStock",
-            "jobType": "release-stock"
+            "jobType": "g5-release-stock"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_CancelOrder",
-            "jobType": "cancel-order"
+            "jobType": "g5-cancel-order"
           }
         },
         {
           "type": "COMPLETE_JOB",
           "jobSelector": {
             "elementId": "ServiceTask_NotifyCustomer",
-            "jobType": "notify-customer"
+            "jobType": "g5-notify-customer"
           }
         }
       ],

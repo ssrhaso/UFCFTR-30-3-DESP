@@ -182,7 +182,7 @@
       <bpmn:sendTask id="ServiceTask_SubmitPayment" name="Send payment request">
         <bpmn:documentation>MP16, MP20. Stories B10, B12, B20. Message M05. The worker sends paymentMethod and orderTotal to the sandbox or mock payment service and completes. It sends orderId as the idempotency key, so a retry after a timeout cannot charge the customer twice. The answer comes back as a message (M06). The worker records each attempt with the amount and the time, and the webhook or the mock adds the status and the payment reference when the answer arrives (NFR08). If the worker cannot reach the service after its job retries, it throws PAYMENT_SERVICE_UNAVAILABLE.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="submit-payment" retries="3" />
+          <zeebe:taskDefinition type="g5-submit-payment" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_JoinSubmit_Submit</bpmn:incoming>
         <bpmn:outgoing>Flow_Submit_Accepted</bpmn:outgoing>
@@ -251,7 +251,7 @@
       <bpmn:serviceTask id="ServiceTask_RefundPayment" name="Refund payment" isForCompensation="true">
         <bpmn:documentation>Messages O07 and O08, MP20, NFR08. Compensation handler of Send payment request. The worker asks the payment service whether it took the payment. If it did, the worker requests a refund (O07) and records the result (O08). The result comes back in the answer to the same call, so the diagram draws only O07: the modeler does not allow a message flow into a compensation handler. If the service took no payment, the worker completes without a refund.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="refund-payment" retries="3" />
+          <zeebe:taskDefinition type="g5-refund-payment" retries="3" />
         </bpmn:extensionElements>
       </bpmn:serviceTask>
       <bpmn:endEvent id="EndEvent_ServiceUnavailable" name="Service unavailable">
@@ -313,7 +313,7 @@
     <bpmn:serviceTask id="ServiceTask_RecordPayment" name="Record payment for settlement">
       <bpmn:documentation>MP17, MP20. Story B13, R09, NFR08. The worker stores paymentReference and paymentSplit for the weekly settlement (P07).</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="record-payment" retries="3" />
+        <zeebe:taskDefinition type="g5-record-payment" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Split_Record</bpmn:incoming>
       <bpmn:outgoing>Flow_Record_Join</bpmn:outgoing>
@@ -337,7 +337,7 @@
     <bpmn:serviceTask id="ServiceTask_ConfirmOrder" name="Confirm order">
       <bpmn:documentation>MP18. Story B14, U8, message M07. The worker marks the order as paid and sends the order confirmation to the customer. The confirmation gives the producers, the delivery or collection arrangements and the totals.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="confirm-order" retries="3" />
+        <zeebe:taskDefinition type="g5-confirm-order" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_PaymentSuccessful_Confirm</bpmn:incoming>
       <bpmn:outgoing>Flow_Confirm_Split</bpmn:outgoing>
@@ -351,7 +351,7 @@
     <bpmn:serviceTask id="ServiceTask_ReleaseStock" name="Release stock">
       <bpmn:documentation>MP24. Story B17, NFR06. The stock service releases the reservation of each item.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="release-stock" retries="3" />
+        <zeebe:taskDefinition type="g5-release-stock" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_PaymentSuccessful_Release</bpmn:incoming>
       <bpmn:outgoing>Flow_Release_Cancel</bpmn:outgoing>
@@ -359,7 +359,7 @@
     <bpmn:serviceTask id="ServiceTask_RecordStockDiscrepancy" name="Record stock discrepancy">
       <bpmn:documentation>U8, R07, NFR08. The worker records the order and the items whose stock was not updated, so that the network admin can correct the stock by hand. The order stays confirmed.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="record-stock-discrepancy" retries="3" />
+        <zeebe:taskDefinition type="g5-record-stock-discrepancy" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_StockFailed_Record</bpmn:incoming>
       <bpmn:outgoing>Flow_RecordStock_JoinStock</bpmn:outgoing>
@@ -381,7 +381,7 @@
       <bpmn:serviceTask id="ServiceTask_NotifyProducer" name="Notify producer">
         <bpmn:documentation>MP19. Stories B16, B23. Messages M08 and M09. The worker asks the notification service to tell the producer about the new order (producerOrder). If it still fails after the job retries, the worker throws NOTIFICATION_FAILED.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="notify-producer" retries="3" />
+          <zeebe:taskDefinition type="g5-notify-producer" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_NotifyStart_Notify</bpmn:incoming>
         <bpmn:outgoing>Flow_Notify_Notified</bpmn:outgoing>
@@ -399,7 +399,7 @@
       <bpmn:serviceTask id="ServiceTask_RecordFailedNotification" name="Record failed notification">
         <bpmn:documentation>U8, NFR08. The worker records the producer order whose notification failed, so that the network admin can contact the producer. The other producers are still notified, and the order stays confirmed.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="record-failed-notification" retries="3" />
+          <zeebe:taskDefinition type="g5-record-failed-notification" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_NotifyFailed_Record</bpmn:incoming>
         <bpmn:outgoing>Flow_RecordNotify_End</bpmn:outgoing>
@@ -415,7 +415,7 @@
     <bpmn:serviceTask id="ServiceTask_UpdateStock" name="Update stock">
       <bpmn:documentation>MP18. Story B15, U8, R07. The stock service turns the reservation into a sale. Lane F01 Catalogue management owns the stock, as in FN1. If the update still fails after the job retries, the worker throws STOCK_UPDATE_FAILED.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="update-stock" retries="3" />
+        <zeebe:taskDefinition type="g5-update-stock" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Split_Update</bpmn:incoming>
       <bpmn:outgoing>Flow_Update_JoinStock</bpmn:outgoing>
@@ -428,7 +428,7 @@
     <bpmn:serviceTask id="ServiceTask_CancelOrder" name="Cancel order">
       <bpmn:documentation>MP24. Story B17. The worker marks the order and its producer order elements as cancelled, with paymentStatus as the reason.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="cancel-order" retries="3" />
+        <zeebe:taskDefinition type="g5-cancel-order" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Release_Cancel</bpmn:incoming>
       <bpmn:outgoing>Flow_Cancel_Notify</bpmn:outgoing>
@@ -436,7 +436,7 @@
     <bpmn:serviceTask id="ServiceTask_NotifyCustomer" name="Tell the customer">
       <bpmn:documentation>Stories B11, B12, B17, NFR04, message O06. The worker tells the customer that the order is cancelled, and why (paymentStatus).</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="notify-customer" retries="3" />
+        <zeebe:taskDefinition type="g5-notify-customer" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Cancel_Notify</bpmn:incoming>
       <bpmn:outgoing>Flow_Notify_Cancelled</bpmn:outgoing>

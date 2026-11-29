@@ -40,6 +40,15 @@ def test_each_job_type_of_the_diagram_has_a_handler(model):
     assert types and types <= set(HANDLERS)
 
 
+def test_payment_worker_serves_only_the_prefixed_fn2_job_types():
+    # the module cluster is shared, so the fn2 worker must not take the plain job types of other groups
+    import worker
+    served = {task.type for task in worker.tasks_for("payment")}
+    model = (MODELS / "process-payment.bpmn").read_text(encoding="utf-8")
+    assert served == set(re.findall(r'zeebe:taskDefinition type="([^"]+)"', model))
+    assert all(job_type.startswith(handlers.FN2_PREFIX) for job_type in served)
+
+
 def test_order_split_adds_up_to_the_order_total():
     v = {"basket": [dict(line) for line in BASKET]}
     for job_type in ("check-stock", "calculate-order-total", "create-order", "split-order"):
@@ -86,7 +95,7 @@ async def _submit(method: str, retries: int = 3) -> list:
             published.append((name, correlation_key, variables or {}))
 
     handlers.set_client(FakeClient())
-    await HANDLERS["submit-payment"](job("submit-payment", {"orderId": "ORD-T", "paymentMethod": method,
+    await HANDLERS[handlers.fn2("submit-payment")](job(handlers.fn2("submit-payment"), {"orderId": "ORD-T", "paymentMethod": method,
                                                             "orderTotal": 48.60}, retries=retries))
     await asyncio.sleep(0.05)
     return published

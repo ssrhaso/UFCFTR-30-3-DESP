@@ -102,7 +102,7 @@ async def main(ref: str) -> None:
     mock.PAYMENT_ANSWER_DELAY_SECONDS = 0
     for method, expected in (("pm_card_visa", "payment-confirmed"), ("pm_card_chargeDeclined", "payment-declined")):
         published.clear()
-        await run("submit-payment", {"orderId": "ORD-TEST", "paymentMethod": method, "orderTotal": 48.60},
+        await run(handlers.fn2("submit-payment"), {"orderId": "ORD-TEST", "paymentMethod": method, "orderTotal": 48.60},
                   process="process_payment")
         await asyncio.sleep(0.05)
         check(bool(published) and published[0][0] == expected and published[0][1] == "ORD-TEST",
@@ -111,18 +111,18 @@ async def main(ref: str) -> None:
             check(bool(published) and "paymentReference" in published[0][2],
                   "payment-confirmed carries paymentReference")
     published.clear()
-    await run("submit-payment", {"orderId": "ORD-TEST", "paymentMethod": "pm_simulate_no_answer",
+    await run(handlers.fn2("submit-payment"), {"orderId": "ORD-TEST", "paymentMethod": "pm_simulate_no_answer",
                                  "orderTotal": 48.60}, process="process_payment")
     await asyncio.sleep(0.05)
     check(not published, "pm_simulate_no_answer: the job completes and no message is published")
     unavailable = {"orderId": "ORD-TEST", "paymentMethod": "pm_simulate_unavailable", "orderTotal": 48.60}
     try:
-        await run("submit-payment", dict(unavailable), process="process_payment", retries=3)
+        await run(handlers.fn2("submit-payment"), dict(unavailable), process="process_payment", retries=3)
         check(False, "pm_simulate_unavailable: the job fails while retries remain")
     except RuntimeError:
         check(True, "pm_simulate_unavailable: the job fails while retries remain")
     try:
-        await run("submit-payment", dict(unavailable), process="process_payment", retries=1)
+        await run(handlers.fn2("submit-payment"), dict(unavailable), process="process_payment", retries=1)
         check(False, "pm_simulate_unavailable: last retry throws PAYMENT_SERVICE_UNAVAILABLE")
     except BusinessError as error:
         check(error.error_code == "PAYMENT_SERVICE_UNAVAILABLE",
@@ -130,11 +130,11 @@ async def main(ref: str) -> None:
 
     print("5. Service failure: retries first, then the BPMN error")
     try:
-        handlers.service_failure(job("submit-payment", {}, retries=3), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
+        handlers.service_failure(job(handlers.fn2("submit-payment"), {}, retries=3), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
     except RuntimeError:
         check(True, "retries left: the job fails and Zeebe retries it")
     try:
-        handlers.service_failure(job("submit-payment", {}, retries=1), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
+        handlers.service_failure(job(handlers.fn2("submit-payment"), {}, retries=1), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
     except BusinessError as error:
         check(error.error_code == "PAYMENT_SERVICE_UNAVAILABLE", "last retry: BPMN error PAYMENT_SERVICE_UNAVAILABLE")
 
