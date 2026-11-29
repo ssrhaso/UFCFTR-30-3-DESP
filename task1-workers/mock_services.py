@@ -16,17 +16,23 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # mock catalogue: productId -> product. "stock" is the quantity the stock service reports.
+# "allergens" lists the allergens that the producer declares (FR02, DS1)
 CATALOGUE = {
     "P-101": {"productName": "Organic carrots (1 kg)", "producerId": "PR-01", "producerName": "Valley Farm",
-              "unitPrice": 2.40, "stock": 40, "surplus": False, "category": "carrots"},
+              "unitPrice": 2.40, "stock": 40, "surplus": False, "category": "carrots",
+              "allergens": []},
     "P-102": {"productName": "Free-range eggs (6)", "producerId": "PR-01", "producerName": "Valley Farm",
-              "unitPrice": 3.20, "stock": 25, "surplus": False, "category": "eggs"},
+              "unitPrice": 3.20, "stock": 25, "surplus": False, "category": "eggs",
+              "allergens": ["eggs"]},
     "P-201": {"productName": "Sourdough loaf", "producerId": "PR-02", "producerName": "Harbourside Bakery",
-              "unitPrice": 4.50, "stock": 12, "surplus": True, "category": "bread"},
+              "unitPrice": 4.50, "stock": 12, "surplus": True, "category": "bread",
+              "allergens": ["gluten (wheat)"]},
     "P-202": {"productName": "Rye loaf", "producerId": "PR-02", "producerName": "Harbourside Bakery",
-              "unitPrice": 4.20, "stock": 0, "surplus": False, "category": "rye"},
+              "unitPrice": 4.20, "stock": 0, "surplus": False, "category": "rye",
+              "allergens": ["gluten (rye, wheat)"]},
     "P-301": {"productName": "Dark rye loaf", "producerId": "PR-03", "producerName": "Mill Lane Bakery",
-              "unitPrice": 3.90, "stock": 20, "surplus": False, "category": "rye"},
+              "unitPrice": 3.90, "stock": 20, "surplus": False, "category": "rye",
+              "allergens": ["gluten (rye)", "sesame"]},
 }
 
 SURPLUS_DISCOUNT = Decimal("0.10")  # mock rate for R15
@@ -100,8 +106,14 @@ def substitutes_for(unavailable: list) -> list:
                     and product["stock"] >= item["requestedQuantity"]):
                 found.append({"productId": product_id, "productName": product["productName"],
                               "producerName": product["producerName"], "unitPrice": product["unitPrice"],
+                              "allergenInfo": allergen_info(product),
                               "replaces": item["productId"], "quantity": item["requestedQuantity"]})
     return found
+
+
+def allergen_info(product: dict) -> str:
+    # the customer must see the allergens of a substitute before accepting it (LP10)
+    return "Allergens: " + (", ".join(product["allergens"]) or "none")
 
 
 def amend_basket(basket: list, unavailable: list, substitutes: list, accepted: list) -> list:

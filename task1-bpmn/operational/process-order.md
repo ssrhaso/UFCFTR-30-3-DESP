@@ -90,7 +90,7 @@ The scope is section 4.2 of [functionalities.md](../../requirements/scope/functi
 | `foodMiles` | `calculate-food-miles`. Absent when there is no postcode | Form `form-review-order` (hidden when absent) | Proposal for 6.1 |
 | `arrangements` | `determine-arrangements`: list of `producerId`, `producerName`, `method`, `earliestDate` | Form `form-review-order` (table "Delivery or Collection") | In the model |
 | `unavailableItems` | `check-stock` or `reserve-stock`: list of `productName`, `producerName`, `requestedQuantity`, `availableQuantity` | Form `form-amend-order` | Proposal for 6.1 |
-| `substitutes` | `find-substitutes`: list of `productId`, `productName`, `producerName`, `unitPrice` | Form `form-amend-order` (hidden when empty) | Proposal for 6.1 |
+| `substitutes` | `find-substitutes`: list of `productId`, `productName`, `producerName`, `unitPrice`, `allergenInfo` (for example "Allergens: gluten (rye), sesame", LP10) | Form `form-amend-order` (hidden when empty) | Proposal for 6.1 |
 | `acceptedSubstitutes` | Form `form-amend-order`: list of `productId` | `check-stock` on the next check | Proposal for 6.1 |
 | `orderId`, `producerOrders` | `create-order`, `split-order` | FN2 | Proposal for 6.1. FN2 uses these names |
 

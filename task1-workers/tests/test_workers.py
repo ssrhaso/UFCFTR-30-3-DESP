@@ -137,6 +137,15 @@ def test_stock_taken_after_the_check_throws_insufficient_stock(monkeypatch):
     assert [item["productId"] for item in v["unavailableItems"]] == ["P-201"]
 
 
+def test_each_substitute_states_its_allergens():
+    # a substitute comes from another producer, so its allergens can differ (LP10)
+    unavailable = [{"productId": "P-202", "requestedQuantity": 1}]
+    substitutes = mock.substitutes_for(unavailable)
+    assert substitutes and all(s["allergenInfo"].startswith("Allergens: ") for s in substitutes)
+    assert substitutes[0]["allergenInfo"] == "Allergens: gluten (rye), sesame"
+    assert mock.allergen_info(mock.CATALOGUE["P-101"]) == "Allergens: none"
+
+
 def test_amendment_replaces_the_unavailable_line_with_the_accepted_substitute():
     basket = [{"productId": "P-101", "quantity": 1}, {"productId": "P-202", "quantity": 1}]
     unavailable = mock.check_lines(basket)
