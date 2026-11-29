@@ -144,6 +144,7 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `g5-release-stock` | Release stock | Release the reservation of each item |
 | `g5-cancel-order` | Cancel order | Mark the order and its producer orders as cancelled, with `paymentStatus` as the reason |
 | `g5-notify-customer` | Tell the customer | Tell the customer that the order is cancelled, and why (O06) |
+| `g5-start-payment` | End event "Order awaiting payment" of FN1 (S2) | Publish `g5-order-awaiting-payment` with `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt`. `orderId` is the correlation key and the message ID, so a retried job cannot start a second payment |
 
 The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declined` when the answer arrives.
 
@@ -152,7 +153,7 @@ The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declin
 | No. | Proposal in the model | Where to change it |
 |---|---|---|
 | S1 | The FN1 reservation covers the whole payment. When it expires, the event sub-process stops the payment and refunds any payment taken | Start event "Reservation expired" |
-| S2 | A none start event, so that the strategic call activity P05 can start FN2. A message start is the other option | Start event "Order awaiting payment" |
+| S2 | A message hand-over (29 Nov 2026). The FN1 end event "Order awaiting payment" runs the job `g5-start-payment`, which publishes `g5-order-awaiting-payment` with `orderId` as the correlation key. The message start "Order awaiting payment" starts FN2, so only a placed order reaches FN2. The plain start "Payment started directly" stays for `start.py`, the Test mode cases and a call activity | Message start event "Order awaiting payment", plain start event "Payment started directly", and the gateway after them |
 | S3 | 3 declines, then cancel. For an unavailable service: 3 job retries, a 5-minute answer timeout, a wait of 1 minute and one more cycle, then cancel | "Decline limit reached?", "Try again?", the two timers |
 | S4 | Each producer amount is 95% of its subtotal, rounded half up to 2 decimal places. The commission is the rest of the total, so the parts always add up to the total (NFR05) | Script task "Calculate producer amounts and commission" |
 

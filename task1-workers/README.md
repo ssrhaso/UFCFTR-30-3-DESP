@@ -27,11 +27,11 @@ The folder is outside `task1-bpmn/`, because Camunda reads each `.json` file in 
 
 | File | Content |
 |---|---|
-| `handlers.py` | The handlers of the 22 job types: 11 for FN1 and 11 for FN2 |
+| `handlers.py` | The handlers of the 23 job types: 11 for FN1, 11 for FN2, and the hand-over `g5-start-payment` |
 | `mock_services.py` | The mock catalogue (5 products, 3 producers) and the mock services |
 | `worker.py` | Runs the handlers of one process until you press Ctrl+C: `python worker.py order` or `python worker.py payment` |
 | `deploy.py` | Deploys both processes and their four forms in one deployment. `python deploy.py order` or `python deploy.py payment` deploys one process and its two forms |
-| `start.py` | Starts a test instance of either process |
+| `start.py` | Starts a test instance of either process. `python start.py handover` starts FN2 through its message start, as the FN1 end event does |
 | `check.py` | Offline checks. No cluster is necessary |
 | `tests/test_workers.py` | Unit tests with pytest. No cluster is necessary |
 | `requirements-dev.txt` | The packages for the unit tests |
@@ -79,7 +79,7 @@ Use one of these two methods:
 7. After 3 seconds, the mock payment service publishes `payment-confirmed`. In Operate, check that the instance ended at "Order confirmed". Take a screenshot.
 8. Record each run in [test-runs.md](test-runs.md).
 
-FN1 does not start FN2. The start of FN2 is open question S2 (a call activity or a message). Until the group decides S2, start FN2 with `start.py`.
+FN1 hands over to FN2 with a message (S2). The FN1 end event "Order awaiting payment" runs the job `g5-start-payment`. The payment worker then publishes `g5-order-awaiting-payment`, and the message start of FN2 starts the payment with the order variables. Until the FN1 end event has this job type, start FN2 as in step 5, or test the message start with `python start.py handover`.
 
 ## 7. Other paths
 
@@ -132,3 +132,4 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `g5-record-failed-notification` | FN2 | Record failed notification | `producerOrder` | None | None |
 | `g5-record-payment` | FN2 | Record payment for settlement | `paymentReference`, `paymentSplit` | `settlementRecordId` | None |
 | `g5-cancel-order` | FN2 | Cancel order | `orderId`, `paymentStatus` | `orderStatus` | None |
+| `g5-start-payment` | FN1 to FN2 | End event "Order awaiting payment" of FN1 | `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId`, `reservationExpiresAt` | None. Publishes `g5-order-awaiting-payment` with `orderId` as the correlation key, which starts FN2 | None |

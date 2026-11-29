@@ -45,7 +45,8 @@ def test_payment_worker_serves_only_the_prefixed_fn2_job_types():
     import worker
     served = {task.type for task in worker.tasks_for("payment")}
     model = (MODELS / "process-payment.bpmn").read_text(encoding="utf-8")
-    assert served == set(re.findall(r'zeebe:taskDefinition type="([^"]+)"', model))
+    # the fn2 job types, and the hand-over job of the fn1 end event "Order awaiting payment"
+    assert served == set(re.findall(r'zeebe:taskDefinition type="([^"]+)"', model)) | {handlers.fn2("start-payment")}
     assert all(job_type.startswith(handlers.FN2_PREFIX) for job_type in served)
 
 
@@ -99,6 +100,23 @@ async def _submit(method: str, retries: int = 3) -> list:
                                                             "orderTotal": 48.60}, retries=retries))
     await asyncio.sleep(0.05)
     return published
+
+
+def test_handover_message_starts_fn2_with_the_order_variables():
+    published = []
+
+    class FakeClient:
+        async def publish_message(self, name, correlation_key, variables=None, **kwargs):
+            published.append((name, correlation_key, variables or {}, kwargs.get("message_id")))
+
+    handlers.set_client(FakeClient())
+    v = {"orderId": "ORD-H", "customerId": "demo", "orderTotal": 12.05, "producerOrders": [], "reservationId": "RES-1",
+         "reservationExpiresAt": "2026-12-01T12:00:00Z", "basket": [], "orderLines": []}
+    asyncio.run(HANDLERS[handlers.fn2("start-payment")](job(handlers.fn2("start-payment"), v)))
+    name, key, variables, message_id = published[0]
+    model = (MODELS / "process-payment.bpmn").read_text(encoding="utf-8")
+    assert f'name="{name}"' in model and key == "ORD-H" and message_id.endswith("ORD-H")
+    assert set(variables) == set(handlers.HANDOVER_VARIABLES)
 
 
 @pytest.mark.parametrize("method, message", [

@@ -12,7 +12,7 @@ import logging
 from collections import OrderedDict
 
 from pyzeebe import Job, ZeebeClient, ZeebeTaskRouter
-from pyzeebe.errors import BusinessError
+from pyzeebe.errors import BusinessError, MessageAlreadyExistsError
 
 import mock_services as mock
 
@@ -165,6 +165,28 @@ async def split_order(job: Job) -> dict:
     info(job, f"{len(producer_orders)} producer orders: "
               + ", ".join(f"{p['producerId']} {p['subtotal']:.2f}" for p in producer_orders))
     return {"producerOrders": producer_orders}
+
+
+# hand-over from FN1 to FN2 (S2). the end event "Order awaiting payment" of process_order runs this job,
+# and the message starts process_payment. only an order that FN1 placed reaches FN2
+
+HANDOVER_MESSAGE = fn2("order-awaiting-payment")
+HANDOVER_VARIABLES = ("orderId", "customerId", "orderTotal", "producerOrders", "reservationId", "reservationExpiresAt")
+
+
+@router.task(task_type=fn2("start-payment"))
+async def start_payment(job: Job) -> dict:
+    v = job.variables
+    variables = {name: v[name] for name in HANDOVER_VARIABLES if name in v}
+    try:
+        # orderId is the correlation key and the message id, so a retried job cannot start a second payment
+        await _client.publish_message(HANDOVER_MESSAGE, correlation_key=v["orderId"], variables=variables,
+                                      message_id=f"{HANDOVER_MESSAGE}-{v['orderId']}")
+    except MessageAlreadyExistsError:
+        info(job, f"{HANDOVER_MESSAGE} for {v['orderId']} already published")
+        return {}
+    info(job, f"{HANDOVER_MESSAGE} published, process_payment starts for {v['orderId']}")
+    return {}
 
 
 # shared by FN1 and FN2. FN1 uses the plain job type, FN2 the prefixed one
