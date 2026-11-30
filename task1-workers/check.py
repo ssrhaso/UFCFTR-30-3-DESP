@@ -5,8 +5,8 @@
 3. The FN2 split (the FEEL of "Calculate producer amounts and commission") adds up to the total.
 4. submit-payment publishes the correct message for each sandbox payment method.
 
-    python check.py              files from origin/main
-    python check.py --ref HEAD
+    python check.py                    files from the branch that you have checked out
+    python check.py --ref origin/main  files from another branch
 """
 
 import argparse
@@ -145,5 +145,5 @@ async def main(ref: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ref", default="origin/main")
+    parser.add_argument("--ref", default="HEAD")
     asyncio.run(main(parser.parse_args().ref))

@@ -130,3 +130,13 @@ All 8 runs passed.
 - [x] No Form and no process variable holds a card number or a card security code. `paymentMethod` holds only a sandbox method ID (NFR03)
 - [ ] The job types in Operate agree with section 8 of `process-payment.md` (after the workers exist)
 - [ ] The runs with the workers and the mock payment service (6.3)
+
+## Hand-over from FN1 to FN2 (S2)
+
+FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event "Order awaiting payment" will send through the job `g5-start-payment`. Until the FN1 end event has this job type, the run publishes the same message from a script, with the variables of `start.py handover`.
+
+| Run | Path | Input | Steps | Result | Process instance key | Status |
+|---|---|---|---|---|---|---|
+| H1 | FN2 started by the message, then the reservation expires | `process_payment` version 7, deployed on 30 Nov 2026 with `python deploy.py payment --ref origin/6.1`. Message `g5-order-awaiting-payment` for ORD-28F40A88 (message key 6755399496802883), `reservationExpiresAt` 1 minute after the publication | None. The workers of `python worker.py payment` ran | The message start "Order awaiting payment" created the instance. After 1 minute, "Reservation expired" stopped the payment, and `g5-notify-customer` told the customer: order cancelled, reason `RESERVATION_EXPIRED` | 6755399496802884 | Passed |
+
+Still to do: the same run from FN1, after the FN1 end event becomes a message end event (#186).

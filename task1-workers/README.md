@@ -41,7 +41,7 @@ The folder is outside `task1-bpmn/`, because Camunda reads each `.json` file in 
 
 ## 4. Set up
 
-You need Python 3.12 and access to the Camunda 8 cluster of the module.
+You need Python 3.12 and access to the Camunda 8 cluster of the module. Steps 2, 4 and 5 need no API client and no `.env`. You need the API client (steps 1 and 3) only to deploy and to run the workers on the cluster.
 
 1. Create an API client for the cluster. In Camunda Console, open **Clusters**, then the module cluster, then **API**. Select **Create new client** and the scope **Zeebe**. Keep the client secret. Console shows it only once.
 2. Install the packages:
@@ -53,8 +53,10 @@ You need Python 3.12 and access to the Camunda 8 cluster of the module.
    pip install -r requirements.txt
    ```
 
+   If PowerShell blocks `activate`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use `.venv\Scripts\python.exe` instead of `python`. On macOS or Linux, use `source .venv/bin/activate`.
+
 3. Copy `.env.example` to `.env`. Paste the values of the API client. Set `CUSTOMER_ID` to your Camunda login.
-4. Run the offline checks: `python check.py`. All checks must pass.
+4. Run the offline checks: `python check.py`. The checks use the models of the branch that you have checked out. All checks must pass.
 5. Run the unit tests: `pip install -r requirements-dev.txt`, then `python -m pytest`. All tests must pass.
 
 Do not commit `.env`. The file `.gitignore` excludes it.
@@ -66,7 +68,7 @@ If you cannot create an API client, ask the tutor for one. Another option is a l
 Use one of these two methods:
 
 - **Web Modeler.** Sync the Camunda project with GitHub. Open each process and select **Deploy**. Make sure that the four forms are also deployed.
-- **Script.** Run `git fetch`, then `python deploy.py`. The script takes the files from `origin/main` and deploys both processes and the four forms together. Until PR #186 is merged, use `python deploy.py --ref origin/6.1`, because the new options of the payment form are only on that branch.
+- **Script.** Run `git fetch`, then `python deploy.py`. The script takes the files from `origin/main` and deploys both processes and the four forms together. Until PR #186 is merged, use `python deploy.py --ref origin/6.1`. The job types with the prefix `g5-`, the message start of FN2 and the new options of the payment form are only on that branch. The workers do not take the jobs of the older models on main.
 
 ## 6. Run the main path
 
