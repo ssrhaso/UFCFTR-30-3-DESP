@@ -4,7 +4,7 @@
     python start.py order --unavailable    adds the Rye loaf, which has no stock (amend path)
     python start.py order --no-postcode    no postcode, so no food miles
     python start.py payment                FN2 with the example order of process-payment.md
-    python start.py handover               FN2 through its message start, as the FN1 end event will do (S2)
+    python start.py handover               FN2 through its message start, as the FN1 end event does (S2)
 """
 
 import argparse

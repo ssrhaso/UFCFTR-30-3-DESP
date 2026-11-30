@@ -27,11 +27,11 @@ The folder is outside `task1-bpmn/`, because Camunda reads each `.json` file in 
 
 | File | Content |
 |---|---|
-| `handlers.py` | The handlers of the 23 job types: 11 for FN1, 11 for FN2, and the hand-over `g5-start-payment` |
+| `handlers.py` | The handlers of the 21 job types, all with the prefix `g5-`: 12 for FN1 (with the hand-over `g5-start-payment`) and 11 for FN2. Two of them serve both processes |
 | `mock_services.py` | The mock catalogue (5 products, 3 producers) and the mock services |
 | `worker.py` | Runs the handlers of one process until you press Ctrl+C: `python worker.py order` or `python worker.py payment` |
 | `deploy.py` | Deploys both processes and their four forms in one deployment. `python deploy.py order` or `python deploy.py payment` deploys one process and its two forms |
-| `start.py` | Starts a test instance of either process. `python start.py handover` starts FN2 through its message start, as the FN1 end event will do |
+| `start.py` | Starts a test instance of either process. `python start.py handover` starts FN2 through its message start, as the FN1 end event does |
 | `check.py` | Offline checks. No cluster is necessary |
 | `scenarios.py` | Runs FN2 end to end on the cluster, with no clicks in Tasklist (section 7) |
 | `tests/test_workers.py` | Unit tests with pytest. No cluster is necessary |
@@ -76,13 +76,12 @@ Use one of these two methods:
 1. Start the workers in two terminals: `python worker.py order` and `python worker.py payment`. Keep both terminals open.
 2. In a third terminal, start FN1: `python start.py order`.
 3. In Tasklist, open "Review and confirm order". Check the order lines, the total and the food miles. Select **Confirm**.
-4. In Operate, check that the instance ended at "Order awaiting payment". Take a screenshot.
-5. Start FN2: `python start.py payment`.
-6. In Tasklist, open "Give payment details". Select `pm_card_visa`.
-7. After 3 seconds, the mock payment service publishes `payment-confirmed`. In Operate, check that the instance ended at "Order confirmed". Take a screenshot.
-8. Record each run in [test-runs.md](test-runs.md).
+4. In Operate, check that the FN1 instance ended at "Order awaiting payment". FN2 starts by itself from the hand-over message. Take a screenshot.
+5. In Tasklist, open "Give payment details". It appears a few seconds after the confirmation. Select `pm_card_visa`.
+6. After 3 seconds, the mock payment service publishes `payment-confirmed`. In Operate, check that the FN2 instance ended at "Order confirmed". Take a screenshot.
+7. Record each run in [test-runs.md](test-runs.md).
 
-FN1 hands over to FN2 with a message (S2). The FN1 end event "Order awaiting payment" will run the job `g5-start-payment`, after the FN1 owners make it a message end event (requested on PR #186). The payment worker then publishes `g5-order-awaiting-payment`, and the message start of FN2 starts the payment with the order variables. Until the FN1 end event has this job type, start FN2 as in step 5, or test the message start with `python start.py handover`.
+FN1 hands over to FN2 with a message (S2). The FN1 end event "Order awaiting payment" is a message end event that runs the job `g5-start-payment`. The order worker then publishes `g5-order-awaiting-payment`, and the message start of FN2 starts the payment with the order variables. To test FN2 alone, use `python start.py payment` or `python start.py handover`.
 
 ## 7. Other paths
 
@@ -102,7 +101,7 @@ A mock service that is down fails the job until no retries remain. Then the work
 
 ### Automated runs of FN2
 
-`python scenarios.py` runs FN2 end to end, with no clicks in Tasklist. Each scenario starts `process_payment` through its message start, as the FN1 end event will do. It runs the payment workers, completes the user tasks through the Orchestration Cluster REST API, and checks the end event.
+`python scenarios.py` runs FN2 end to end, with no clicks in Tasklist. Each scenario starts `process_payment` through its message start, as the FN1 end event does. It runs the payment workers, completes the user tasks through the Orchestration Cluster REST API, and checks the end event.
 
 | Scenario | Path | Expected end event |
 |---|---|---|
@@ -123,21 +122,21 @@ Deploy the current model first (`python deploy.py payment --ref HEAD`). `python 
 
 Each job type has one handler in `handlers.py`. `python -m pytest` checks that each job type of both diagrams has a handler.
 
-All groups of the module share one cluster, and other groups use the same plain job type names. Thus each FN2 job type has the prefix `g5-` (`FN2_PREFIX` in `handlers.py`), and `python worker.py payment` serves only these job types. The FN1 job types still have the plain names.
+All groups of the module share one cluster, and other groups use the same plain job type names. Thus each job type has the prefix `g5-` (`PREFIX` in `handlers.py`). `python worker.py order` serves the FN1 job types and the hand-over, and `python worker.py payment` serves the FN2 job types (`FN1_JOB_TYPES` and `FN2_JOB_TYPES` in `handlers.py`).
 
 | Job type | Process | Task | Reads | Sets | BPMN error |
 |---|---|---|---|---|---|
-| `check-stock` | FN1 | Check stock | `basket`, and after an amendment `amendDecision`, `unavailableItems`, `substitutes`, `acceptedSubstitutes` | `allAvailable`, `unavailableItems`, and after an amendment `basket` | `STOCK_SERVICE_UNAVAILABLE` |
-| `reserve-stock` | FN1 | Reserve stock | `basket` | `reservationId`, `reservationExpiresAt`, `reservationReminderAt` | `INSUFFICIENT_STOCK`, `STOCK_SERVICE_UNAVAILABLE` |
-| `find-substitutes` | FN1 | Find substitutes from other producers | `unavailableItems` | `unavailableItems`, `substitutes` | None |
-| `identify-producers` | FN1 | Identify producers | `basket` | `producers` | None |
-| `determine-arrangements` | FN1 | Determine delivery or collection per producer | `producers`, `postcode` | `arrangements` | None |
-| `calculate-food-miles` | FN1 | Calculate food miles | `postcode`, `producers` | `foodMiles`, only when there is a postcode | None |
-| `calculate-order-total` | FN1 | Calculate order total with surplus discounts | `basket` | `orderLines`, `orderTotal` | None |
-| `create-order` | FN1 | Create marketplace order | None | `orderId` | None |
-| `split-order` | FN1 | Split into producer order elements | `orderId`, `orderLines` | `producerOrders` | None |
-| `release-stock` (FN1), `g5-release-stock` (FN2) | FN1, FN2 | Release stock | `reservationId` | None | None |
-| `notify-customer` (FN1), `g5-notify-customer` (FN2) | FN1, FN2 | Send hold reminder, Tell customer that checkout is unavailable, Tell the customer | `customerId`, `reservationExpiresAt`, `orderId`, `paymentStatus` | None | None |
+| `g5-check-stock` | FN1 | Check stock | `basket`, and after an amendment `amendDecision`, `unavailableItems`, `substitutes`, `acceptedSubstitutes` | `allAvailable`, `unavailableItems`, and after an amendment `basket` | `STOCK_SERVICE_UNAVAILABLE` |
+| `g5-reserve-stock` | FN1 | Reserve stock | `basket` | `reservationId`, `reservationExpiresAt`, `reservationReminderAt` | `INSUFFICIENT_STOCK`, `STOCK_SERVICE_UNAVAILABLE` |
+| `g5-find-substitutes` | FN1 | Find substitutes from other producers | `unavailableItems` | `unavailableItems`, `substitutes` | None |
+| `g5-identify-producers` | FN1 | Identify producers | `basket` | `producers` | None |
+| `g5-determine-arrangements` | FN1 | Determine delivery or collection per producer | `producers`, `postcode` | `arrangements` | None |
+| `g5-calculate-food-miles` | FN1 | Calculate food miles | `postcode`, `producers` | `foodMiles`, only when there is a postcode | None |
+| `g5-calculate-order-total` | FN1 | Calculate order total with surplus discounts | `basket` | `orderLines`, `orderTotal` | None |
+| `g5-create-order` | FN1 | Create marketplace order | None | `orderId` | None |
+| `g5-split-order` | FN1 | Split into producer order elements | `orderId`, `orderLines` | `producerOrders` | None |
+| `g5-release-stock` | FN1, FN2 | Release stock | `reservationId` | None | None |
+| `g5-notify-customer` | FN1, FN2 | Send hold reminder, Tell customer that checkout is unavailable, Tell the customer | `customerId`, `reservationExpiresAt`, `orderId`, `paymentStatus` | None | None |
 | `g5-submit-payment` | FN2 | Send payment request | `orderId`, `paymentMethod`, `orderTotal` | `lastPaymentAttempt`. The mock then publishes `payment-confirmed` (with `paymentReference`) or `payment-declined`, with `orderId` as the correlation key | `PAYMENT_SERVICE_UNAVAILABLE` |
 | `g5-refund-payment` | FN2 | Refund payment (compensation) | `paymentReference` | `refundStatus` | None |
 | `g5-confirm-order` | FN2 | Confirm order | `orderId` | `orderStatus` | None |
@@ -147,4 +146,4 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `g5-record-failed-notification` | FN2 | Record failed notification | `producerOrder` | None | None |
 | `g5-record-payment` | FN2 | Record payment for settlement | `paymentReference`, `paymentSplit` | `settlementRecordId` | None |
 | `g5-cancel-order` | FN2 | Cancel order | `orderId`, `paymentStatus` | `orderStatus` | None |
-| `g5-start-payment` | FN1 to FN2 | End event "Order awaiting payment" of FN1, after the FN1 change (#186) | `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId`, `reservationExpiresAt` | None. Publishes `g5-order-awaiting-payment` with `orderId` as the correlation key, which starts FN2 | None |
+| `g5-start-payment` | FN1 to FN2 | End event "Order awaiting payment" of FN1 | `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId`, `reservationExpiresAt` | None. Publishes `g5-order-awaiting-payment` with `orderId` as the correlation key, which starts FN2 | None |

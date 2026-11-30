@@ -147,4 +147,4 @@ These runs have no screenshots. The evidence of each run is its process instance
 
 H2 to H4 ran on 30 Nov 2026 against `process_payment` version 7. `scenarios.py` completed the user tasks through the Orchestration Cluster REST API, with the same values that a customer selects in Tasklist. These runs are the first FN2 runs with the workers and the mock payment service. The paths of P5 and P6 (payment service unavailable and no answer) still need a run with the workers.
 
-Still to do: the same runs from FN1, after the FN1 owners make the end event "Order awaiting payment" a message end event (requested on PR #186).
+Since 30 Nov 2026, the FN1 end event "Order awaiting payment" sends this message: Shamy ran order ORD-AAC140D2 from FN1 through to the payment (comment on PR #186). The next runs from FN1 follow when the FN1 diagram with the `g5-` job types is deployed.

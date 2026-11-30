@@ -120,7 +120,7 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 |---|---|---|
 | Message | `payment-confirmed` | Correlation key `=orderId`. The payload gives `paymentReference` |
 | Message | `payment-declined` | Correlation key `=orderId` |
-| Message | `g5-order-awaiting-payment` | Message start "Order awaiting payment" (S2). Published by `g5-start-payment`, which the FN1 end event will run after the FN1 change (#186), with `orderId` as the correlation key. The payload gives `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt` |
+| Message | `g5-order-awaiting-payment` | Message start "Order awaiting payment" (S2). Published by `g5-start-payment`, which the FN1 end event runs, with `orderId` as the correlation key. The payload gives `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt` |
 | Error | `PAYMENT_SERVICE_UNAVAILABLE` | Thrown by `g5-submit-payment` after its job retries |
 | Error | `STOCK_UPDATE_FAILED` | Thrown by `g5-update-stock` after its job retries |
 | Error | `NOTIFICATION_FAILED` | Thrown by `g5-notify-producer` after its job retries |
@@ -132,7 +132,7 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 
 Each service task has 3 job retries. A worker throws a BPMN error only where the model has a boundary event for it. Other failures raise an incident.
 
-All groups of the module share one cluster, and other groups use the same plain job type names. Each job type of FN2 has the prefix `g5-`, so that no worker of another group takes its jobs.
+All groups of the module share one cluster, and other groups use the same plain job type names. Each job type of FN1 and FN2 has the prefix `g5-`, so that no worker of another group takes its jobs.
 
 | Job type | Task | Rule |
 |---|---|---|
@@ -147,7 +147,7 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `g5-release-stock` | Release stock | Release the reservation of each item |
 | `g5-cancel-order` | Cancel order | Mark the order and its producer orders as cancelled, with `paymentStatus` as the reason |
 | `g5-notify-customer` | Tell the customer | Tell the customer that the order is cancelled, and why (O06) |
-| `g5-start-payment` | End event "Order awaiting payment" of FN1, after the FN1 change (S2, #186) | Publish `g5-order-awaiting-payment` with `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt`. While a payment for the order is active, a second message with the same `orderId` starts no new instance. The message ID also rejects a duplicate within the message time to live (60 seconds) |
+| `g5-start-payment` | End event "Order awaiting payment" of FN1 (S2) | Publish `g5-order-awaiting-payment` with `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt`. While a payment for the order is active, a second message with the same `orderId` starts no new instance. The message ID also rejects a duplicate within the message time to live (60 seconds) |
 
 The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declined` when the answer arrives.
 
@@ -156,7 +156,7 @@ The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declin
 | No. | Proposal in the model | Where to change it |
 |---|---|---|
 | S1 | The FN1 reservation covers the whole payment. When it expires, the event sub-process stops the payment and refunds any payment taken | Start event "Reservation expired" |
-| S2 | A message hand-over (29 Nov 2026). The FN1 end event "Order awaiting payment" will run the job `g5-start-payment` (the FN1 change requested on #186), which publishes `g5-order-awaiting-payment` with `orderId` as the correlation key. The message start "Order awaiting payment" starts FN2, so only a placed order reaches FN2. The plain start "Payment started directly" stays for `start.py`, the Test mode cases and a call activity | Message start event "Order awaiting payment", plain start event "Payment started directly", and the gateway after them |
+| S2 | A message hand-over (29 Nov 2026). The FN1 end event "Order awaiting payment" runs the job `g5-start-payment`, which publishes `g5-order-awaiting-payment` with `orderId` as the correlation key. The message start "Order awaiting payment" starts FN2, so only a placed order reaches FN2. The plain start "Payment started directly" stays for `start.py`, the Test mode cases and a call activity | Message start event "Order awaiting payment", plain start event "Payment started directly", and the gateway after them |
 | S3 | 3 declines, then cancel. For an unavailable service: 3 job retries, a 5-minute answer timeout, a wait of 1 minute and one more cycle, then cancel | "Decline limit reached?", "Try again?", the two timers |
 | S4 | Each producer amount is 95% of its subtotal, rounded half up to 2 decimal places. The commission is the rest of the total, so the parts always add up to the total (NFR05) | Script task "Calculate producer amounts and commission" |
 

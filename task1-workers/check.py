@@ -63,14 +63,14 @@ async def main(ref: str) -> None:
     v = {"customerId": "customer-demo", "postcode": "BS16 1QY",
          "basket": [{"productId": "P-101", "quantity": 2}, {"productId": "P-102", "quantity": 1},
                     {"productId": "P-201", "quantity": 1}]}
-    await run("check-stock", v)
+    await run(handlers.g5("check-stock"), v)
     check(v["allAvailable"] is True, "check-stock: allAvailable = true")
-    await run("reserve-stock", v)
+    await run(handlers.g5("reserve-stock"), v)
     check(v["reservationId"] is not None and v["reservationExpiresAt"].endswith("Z"),
           f"reserve-stock: {v['reservationId']} until {v['reservationExpiresAt']}")
     check(v["reservationReminderAt"] < v["reservationExpiresAt"], "reserve-stock: reminder before expiry")
     for job_type in ("identify-producers", "determine-arrangements", "calculate-food-miles", "calculate-order-total"):
-        await run(job_type, v)
+        await run(handlers.g5(job_type), v)
     check(len(v["producers"]) == 2, "identify-producers: 2 producers")
     check(all(a["earliestDate"] > v["reservationExpiresAt"] for a in v["arrangements"]),
           "determine-arrangements: earliest date 48 hours ahead")
@@ -78,8 +78,8 @@ async def main(ref: str) -> None:
     check(abs(sum(line["lineTotal"] for line in v["orderLines"]) - v["orderTotal"]) < 1e-9,
           f"calculate-order-total: lines add up to {v['orderTotal']} (surplus discount on the sourdough)")
     v["reviewDecision"] = "confirm"  # Tasklist: form-review-order
-    await run("create-order", v)
-    await run("split-order", v)
+    await run(handlers.g5("create-order"), v)
+    await run(handlers.g5("split-order"), v)
     subtotal_sum = sum(mock.money(p["subtotal"]) for p in v["producerOrders"])
     check(subtotal_sum == mock.money(v["orderTotal"]), f"split-order: subtotals add up to {subtotal_sum}")
 
@@ -102,7 +102,7 @@ async def main(ref: str) -> None:
     mock.PAYMENT_ANSWER_DELAY_SECONDS = 0
     for method, expected in (("pm_card_visa", "payment-confirmed"), ("pm_card_chargeDeclined", "payment-declined")):
         published.clear()
-        await run(handlers.fn2("submit-payment"), {"orderId": "ORD-TEST", "paymentMethod": method, "orderTotal": 48.60},
+        await run(handlers.g5("submit-payment"), {"orderId": "ORD-TEST", "paymentMethod": method, "orderTotal": 48.60},
                   process="process_payment")
         await asyncio.sleep(0.05)
         check(bool(published) and published[0][0] == expected and published[0][1] == "ORD-TEST",
@@ -111,18 +111,18 @@ async def main(ref: str) -> None:
             check(bool(published) and "paymentReference" in published[0][2],
                   "payment-confirmed carries paymentReference")
     published.clear()
-    await run(handlers.fn2("submit-payment"), {"orderId": "ORD-TEST", "paymentMethod": "pm_simulate_no_answer",
+    await run(handlers.g5("submit-payment"), {"orderId": "ORD-TEST", "paymentMethod": "pm_simulate_no_answer",
                                  "orderTotal": 48.60}, process="process_payment")
     await asyncio.sleep(0.05)
     check(not published, "pm_simulate_no_answer: the job completes and no message is published")
     unavailable = {"orderId": "ORD-TEST", "paymentMethod": "pm_simulate_unavailable", "orderTotal": 48.60}
     try:
-        await run(handlers.fn2("submit-payment"), dict(unavailable), process="process_payment", retries=3)
+        await run(handlers.g5("submit-payment"), dict(unavailable), process="process_payment", retries=3)
         check(False, "pm_simulate_unavailable: the job fails while retries remain")
     except RuntimeError:
         check(True, "pm_simulate_unavailable: the job fails while retries remain")
     try:
-        await run(handlers.fn2("submit-payment"), dict(unavailable), process="process_payment", retries=1)
+        await run(handlers.g5("submit-payment"), dict(unavailable), process="process_payment", retries=1)
         check(False, "pm_simulate_unavailable: last retry throws PAYMENT_SERVICE_UNAVAILABLE")
     except BusinessError as error:
         check(error.error_code == "PAYMENT_SERVICE_UNAVAILABLE",
@@ -130,11 +130,11 @@ async def main(ref: str) -> None:
 
     print("5. Service failure: retries first, then the BPMN error")
     try:
-        handlers.service_failure(job(handlers.fn2("submit-payment"), {}, retries=3), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
+        handlers.service_failure(job(handlers.g5("submit-payment"), {}, retries=3), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
     except RuntimeError:
         check(True, "retries left: the job fails and Zeebe retries it")
     try:
-        handlers.service_failure(job(handlers.fn2("submit-payment"), {}, retries=1), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
+        handlers.service_failure(job(handlers.g5("submit-payment"), {}, retries=1), "PAYMENT_SERVICE_UNAVAILABLE", "payment")
     except BusinessError as error:
         check(error.error_code == "PAYMENT_SERVICE_UNAVAILABLE", "last retry: BPMN error PAYMENT_SERVICE_UNAVAILABLE")
 

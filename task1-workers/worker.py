@@ -1,10 +1,10 @@
 """Run the job workers of one process until Ctrl+C.
 
-    python worker.py payment    FN2 process_payment: only the job types with the prefix g5-
-    python worker.py order      FN1 process_order: the plain job types
+    python worker.py order      FN1 process_order, and the hand-over g5-start-payment
+    python worker.py payment    FN2 process_payment
 
-The module cluster is shared by all groups. Other groups use the same plain job type
-names, so a worker for FN1 can take their jobs, and their workers can take ours.
+The module cluster is shared by all groups, and other groups use the same plain job type
+names. All our job types have the prefix g5-, so no other worker takes our jobs.
 """
 
 import argparse
@@ -18,9 +18,8 @@ from connection import create_channel
 
 
 def tasks_for(process: str) -> list:
-    prefixed = [task for task in handlers.router.tasks if task.type.startswith(handlers.FN2_PREFIX)]
-    plain = [task for task in handlers.router.tasks if not task.type.startswith(handlers.FN2_PREFIX)]
-    return prefixed if process == "payment" else plain
+    types = handlers.FN1_JOB_TYPES if process == "order" else handlers.FN2_JOB_TYPES
+    return [task for task in handlers.router.tasks if task.type in types]
 
 
 async def main(process: str) -> None:

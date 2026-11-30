@@ -52,12 +52,12 @@ The scope is section 4.2 of [functionalities.md](../../requirements/scope/functi
 |---|---|
 | The customer amends the order when an item is unavailable (O01, O02) | User task "Amend order or cancel", form `form-amend-order`, gateway "Amend or cancel?" |
 | The customer reviews the order summary and confirms the purchase (M04) | User task "Review and confirm order", form `form-review-order`, gateway "Customer decision?" |
-| The system checks the stock of each item | Service task "Check stock" (`check-stock`), gateway "All items available?" |
-| The system identifies the producers, creates the order and splits it | "Identify producers" (`identify-producers`), "Create marketplace order" (`create-order`), "Split into producer order elements" (`split-order`) |
+| The system checks the stock of each item | Service task "Check stock" (`g5-check-stock`), gateway "All items available?" |
+| The system identifies the producers, creates the order and splits it | "Identify producers" (`g5-identify-producers`), "Create marketplace order" (`g5-create-order`), "Split into producer order elements" (`g5-split-order`) |
 | Is each item available in the requested quantity? | Gateway "All items available?" with `=allAvailable = true` |
-| Delivery or collection for each producer, at least 48 hours ahead | Business rule task "Determine delivery or collection per producer" (`determine-arrangements`) |
-| The stock service checks and reserves the stock | "Check stock", "Reserve stock" (`reserve-stock`), collapsed pool "Stock service" |
-| The postcode distance service gives the food miles (optional) | "Calculate food miles" (`calculate-food-miles`). A missing postcode does not stop the order |
+| Delivery or collection for each producer, at least 48 hours ahead | Business rule task "Determine delivery or collection per producer" (`g5-determine-arrangements`) |
+| The stock service checks and reserves the stock | "Check stock", "Reserve stock" (`g5-reserve-stock`), collapsed pool "Stock service" |
+| The postcode distance service gives the food miles (optional) | "Calculate food miles" (`g5-calculate-food-miles`). A missing postcode does not stop the order |
 | The basket lines, the stock, the producers and the arrangements become the order | Section 6 |
 | An item is unavailable: the customer amends the order, then the check runs again | "Find substitutes from other producers", "Amend order or cancel", then back to "Check stock" |
 | The customer does not confirm within the time limit | Interrupting timer "Stock hold expired" on the review task, then "Release stock reservation" |
@@ -79,26 +79,26 @@ The scope is section 4.2 of [functionalities.md](../../requirements/scope/functi
 
 | Variable | Set by | Read by | Status |
 |---|---|---|---|
-| `allAvailable` | `check-stock` | "All items available?" | In the model |
-| `reservationId` | `reserve-stock` | "Stock held?" | In the model |
-| `reservationExpiresAt`, `reservationReminderAt` | `reserve-stock` | The two timers on the review task. FN2 also reads `reservationExpiresAt` | In the model |
-| `addOnSuggestions` | `identify-producers` | Nothing at present, because the "Add items" loop was removed | In the model |
+| `allAvailable` | `g5-check-stock` | "All items available?" | In the model |
+| `reservationId` | `g5-reserve-stock` | "Stock held?" | In the model |
+| `reservationExpiresAt`, `reservationReminderAt` | `g5-reserve-stock` | The two timers on the review task. FN2 also reads `reservationExpiresAt` | In the model |
+| `addOnSuggestions` | `g5-identify-producers` | Nothing at present, because the "Add items" loop was removed | In the model |
 | `amendDecision` | Form `form-amend-order`: `amend` or `cancel` | "Amend or cancel?" | In the model |
 | `reviewDecision` | Form `form-review-order`: `confirm` or `cancel` | "Customer decision?" | In the model |
-| `orderLines` | `calculate-order-total`: list of `productName`, `producerName`, `quantity`, `lineTotal` | Form `form-review-order` | Proposal for 6.1 |
-| `orderTotal` | `calculate-order-total` | Form `form-review-order`, FN2 | Proposal for 6.1. FN2 uses this name |
-| `foodMiles` | `calculate-food-miles`. Absent when there is no postcode | Form `form-review-order` (hidden when absent) | Proposal for 6.1 |
-| `arrangements` | `determine-arrangements`: list of `producerId`, `producerName`, `method`, `earliestDate` | Form `form-review-order` (table "Delivery or Collection") | In the model |
-| `unavailableItems` | `check-stock` or `reserve-stock`: list of `productName`, `producerName`, `requestedQuantity`, `availableQuantity` | Form `form-amend-order` | Proposal for 6.1 |
-| `substitutes` | `find-substitutes`: list of `productId`, `productName`, `producerName`, `unitPrice`, `allergenInfo` (for example "Allergens: gluten (rye), sesame", LP10) | Form `form-amend-order` (hidden when empty) | Proposal for 6.1 |
-| `acceptedSubstitutes` | Form `form-amend-order`: list of `productId` | `check-stock` on the next check | Proposal for 6.1 |
-| `orderId`, `producerOrders` | `create-order`, `split-order` | FN2 | Proposal for 6.1. FN2 uses these names |
+| `orderLines` | `g5-calculate-order-total`: list of `productName`, `producerName`, `quantity`, `lineTotal` | Form `form-review-order` | Proposal for 6.1 |
+| `orderTotal` | `g5-calculate-order-total` | Form `form-review-order`, FN2 | Proposal for 6.1. FN2 uses this name |
+| `foodMiles` | `g5-calculate-food-miles`. Absent when there is no postcode | Form `form-review-order` (hidden when absent) | Proposal for 6.1 |
+| `arrangements` | `g5-determine-arrangements`: list of `producerId`, `producerName`, `method`, `earliestDate` | Form `form-review-order` (table "Delivery or Collection") | In the model |
+| `unavailableItems` | `g5-check-stock` or `g5-reserve-stock`: list of `productName`, `producerName`, `requestedQuantity`, `availableQuantity` | Form `form-amend-order` | Proposal for 6.1 |
+| `substitutes` | `g5-find-substitutes`: list of `productId`, `productName`, `producerName`, `unitPrice`, `allergenInfo` (for example "Allergens: gluten (rye), sesame", LP10) | Form `form-amend-order` (hidden when empty) | Proposal for 6.1 |
+| `acceptedSubstitutes` | Form `form-amend-order`: list of `productId` | `g5-check-stock` on the next check | Proposal for 6.1 |
+| `orderId`, `producerOrders` | `g5-create-order`, `g5-split-order` | FN2 | Proposal for 6.1. FN2 uses these names |
 
 ## 7. Errors and timers
 
 | Kind | Name | Detail |
 |---|---|---|
-| Error | `INSUFFICIENT_STOCK` | Thrown by `reserve-stock` when another customer took the stock |
+| Error | `INSUFFICIENT_STOCK` | Thrown by `g5-reserve-stock` when another customer took the stock |
 | Error | `STOCK_SERVICE_UNAVAILABLE` | Thrown by a stock worker after its job retries. Starts the event sub-process |
 | Timer | "Amend time limit reached" | `PT30M`, interrupting |
 | Timer | "Hold about to expire" | `=reservationReminderAt`, non-interrupting |
@@ -106,23 +106,25 @@ The scope is section 4.2 of [functionalities.md](../../requirements/scope/functi
 
 ## 8. Job types for the workers (6.1)
 
+All groups of the module share one Camunda cluster, and other groups use the same plain job type names. Each job type has the prefix `g5-`, so that no worker of another group takes its jobs (LP11).
+
 | Job type | Task | Rule |
 |---|---|---|
-| `check-stock` | Check stock | Compare each basket line with the stock. Set `allAvailable` and `unavailableItems` |
-| `reserve-stock` | Reserve stock | Reserve the items. Set `reservationId`, `reservationExpiresAt` and `reservationReminderAt`. Throw `INSUFFICIENT_STOCK` if the stock has gone |
-| `find-substitutes` | Find substitutes from other producers | Set `substitutes` |
-| `release-stock` | Release stock reservation (two tasks) | Release `reservationId`. FN2 uses the same job type |
-| `identify-producers` | Identify producers | Group the lines by producer. Set `addOnSuggestions` |
-| `determine-arrangements` | Determine delivery or collection per producer | Set a date at least 48 hours after the order for each producer (NFR07) |
-| `calculate-food-miles` | Calculate food miles | Ask the postcode distance service. Set `foodMiles`, or nothing |
-| `calculate-order-total` | Calculate order total with surplus discounts | Apply the surplus discounts (R15). Set `orderLines` and `orderTotal` |
-| `notify-customer` | Send hold reminder, Tell customer that checkout is unavailable | Send the message to the customer. FN2 uses the same job type |
-| `create-order` | Create marketplace order | Set `orderId` |
-| `split-order` | Split into producer order elements | Set `producerOrders` with `producerOrderId`, `producerId` and `subtotal` |
+| `g5-check-stock` | Check stock | Compare each basket line with the stock. Set `allAvailable` and `unavailableItems` |
+| `g5-reserve-stock` | Reserve stock | Reserve the items. Set `reservationId`, `reservationExpiresAt` and `reservationReminderAt`. Throw `INSUFFICIENT_STOCK` if the stock has gone |
+| `g5-find-substitutes` | Find substitutes from other producers | Set `substitutes` |
+| `g5-release-stock` | Release stock reservation (two tasks) | Release `reservationId`. FN2 uses the same job type |
+| `g5-identify-producers` | Identify producers | Group the lines by producer. Set `addOnSuggestions` |
+| `g5-determine-arrangements` | Determine delivery or collection per producer | Set a date at least 48 hours after the order for each producer (NFR07) |
+| `g5-calculate-food-miles` | Calculate food miles | Ask the postcode distance service. Set `foodMiles`, or nothing |
+| `g5-calculate-order-total` | Calculate order total with surplus discounts | Apply the surplus discounts (R15). Set `orderLines` and `orderTotal` |
+| `g5-notify-customer` | Send hold reminder, Tell customer that checkout is unavailable | Send the message to the customer. FN2 uses the same job type |
+| `g5-create-order` | Create marketplace order | Set `orderId` |
+| `g5-split-order` | Split into producer order elements | Set `producerOrders` with `producerOrderId`, `producerId` and `subtotal` |
 
 ## 9. Hand-over to FN2
 
-FN1 ends at "Order awaiting payment". FN2 (`process_payment`) starts with `orderId`, `customerId`, `orderTotal`, `producerOrders` and `reservationExpiresAt`. The stock reservation of FN1 stays active during the payment (S1). The start mechanism is open (S2): a call activity of the parent process, or a message.
+FN1 ends at the message end event "Order awaiting payment". It runs the job `g5-start-payment`, which publishes the message `g5-order-awaiting-payment` (S2, decided on 29 Nov 2026). The message start of FN2 (`process_payment`) then starts the payment with `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt`. `orderId` is the correlation key: while a payment for the order is active, a second message for it starts no new instance. The other end events of FN1 send no message, so only a placed order reaches FN2. The stock reservation of FN1 stays active during the payment (S1).
 
 ## 10. Traceability
 
@@ -130,11 +132,11 @@ These cells are for rows U2 to U6 of [traceability.md](../../requirements/tracea
 
 | Row | Operational BPMN (5.1) | Camunda (6.1) |
 |---|---|---|
-| U2 | "Check stock", "All items available?", "Reserve stock" with "Stock taken by another customer" | Job types `check-stock` and `reserve-stock`. Condition `=allAvailable = true`. Error `INSUFFICIENT_STOCK` |
-| U3 | "Find substitutes from other producers", user task "Amend order or cancel", "Amend or cancel?", "Stock held?" | Form `form-amend-order` (`amendDecision`, `acceptedSubstitutes`). Timer `PT30M`. Job types `find-substitutes`, `release-stock` |
-| U4 | "Identify producers", "Determine delivery or collection per producer", "Calculate food miles", "Calculate order total with surplus discounts" | Job types `identify-producers`, `determine-arrangements`, `calculate-food-miles`, `calculate-order-total` |
-| U5 | User task "Review and confirm order", "Customer decision?", the two timers, "Send hold reminder" | Form `form-review-order` (`reviewDecision`). Timers `=reservationReminderAt` and `=reservationExpiresAt`. Job type `notify-customer` |
-| U6 | "Create marketplace order", "Split into producer order elements", end event "Order awaiting payment" | Job types `create-order` and `split-order`. Outputs `orderId` and `producerOrders` for FN2 |
+| U2 | "Check stock", "All items available?", "Reserve stock" with "Stock taken by another customer" | Job types `g5-check-stock` and `g5-reserve-stock`. Condition `=allAvailable = true`. Error `INSUFFICIENT_STOCK` |
+| U3 | "Find substitutes from other producers", user task "Amend order or cancel", "Amend or cancel?", "Stock held?" | Form `form-amend-order` (`amendDecision`, `acceptedSubstitutes`). Timer `PT30M`. Job types `g5-find-substitutes`, `g5-release-stock` |
+| U4 | "Identify producers", "Determine delivery or collection per producer", "Calculate food miles", "Calculate order total with surplus discounts" | Job types `g5-identify-producers`, `g5-determine-arrangements`, `g5-calculate-food-miles`, `g5-calculate-order-total` |
+| U5 | User task "Review and confirm order", "Customer decision?", the two timers, "Send hold reminder" | Form `form-review-order` (`reviewDecision`). Timers `=reservationReminderAt` and `=reservationExpiresAt`. Job type `g5-notify-customer` |
+| U6 | "Create marketplace order", "Split into producer order elements", end event "Order awaiting payment" | Job types `g5-create-order` and `g5-split-order`. Outputs `orderId` and `producerOrders` for FN2 |
 
 | Element | i* element ([model-content.md](../istar/model-content.md)) | Strategic BPMN | Stories |
 |---|---|---|---|

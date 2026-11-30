@@ -40,20 +40,20 @@ def test_each_job_type_of_the_diagram_has_a_handler(model):
     assert types and types <= set(HANDLERS)
 
 
-def test_payment_worker_serves_only_the_prefixed_fn2_job_types():
-    # the module cluster is shared, so the fn2 worker must not take the plain job types of other groups
+@pytest.mark.parametrize("process, model_file", [("order", "process-order.bpmn"), ("payment", "process-payment.bpmn")])
+def test_each_worker_serves_exactly_the_prefixed_job_types_of_its_diagram(process, model_file):
+    # the module cluster is shared, so a worker must not take the plain job types of other groups
     import worker
-    served = {task.type for task in worker.tasks_for("payment")}
-    model = (MODELS / "process-payment.bpmn").read_text(encoding="utf-8")
-    # the fn2 job types, and the hand-over job of the fn1 end event "Order awaiting payment"
-    assert served == set(re.findall(r'zeebe:taskDefinition type="([^"]+)"', model)) | {handlers.fn2("start-payment")}
-    assert all(job_type.startswith(handlers.FN2_PREFIX) for job_type in served)
+    served = {task.type for task in worker.tasks_for(process)}
+    model = (MODELS / model_file).read_text(encoding="utf-8")
+    assert served == set(re.findall(r'zeebe:taskDefinition type="([^"]+)"', model))
+    assert all(job_type.startswith(handlers.PREFIX) for job_type in served)
 
 
 def test_order_split_adds_up_to_the_order_total():
     v = {"basket": [dict(line) for line in BASKET]}
     for job_type in ("check-stock", "calculate-order-total", "create-order", "split-order"):
-        run(job_type, v)
+        run(handlers.g5(job_type), v)
     assert v["allAvailable"] is True
     subtotals = sum(Decimal(str(p["subtotal"])) for p in v["producerOrders"])
     assert subtotals == mock.money(v["orderTotal"])
@@ -62,13 +62,13 @@ def test_order_split_adds_up_to_the_order_total():
 
 def test_surplus_discount_on_the_sourdough():
     v = {"basket": [{"productId": "P-201", "quantity": 1}]}
-    run("calculate-order-total", v)
+    run(handlers.g5("calculate-order-total"), v)
     assert v["orderTotal"] == 4.05  # 4.50 less the 10% surplus discount (R15)
 
 
 def test_earliest_date_is_at_least_48_hours_after_the_order():
     v = {"producers": [{"producerId": "PR-01", "producerName": "Valley Farm"}], "postcode": "BS16 1QY"}
-    run("determine-arrangements", v)
+    run(handlers.g5("determine-arrangements"), v)
     earliest = datetime.strptime(v["arrangements"][0]["earliestDate"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     assert earliest >= datetime.now(timezone.utc) + timedelta(hours=48) - timedelta(minutes=1)
     assert v["arrangements"][0]["method"] == "delivery"
@@ -96,7 +96,7 @@ async def _submit(method: str, retries: int = 3) -> list:
             published.append((name, correlation_key, variables or {}))
 
     handlers.set_client(FakeClient())
-    await HANDLERS[handlers.fn2("submit-payment")](job(handlers.fn2("submit-payment"), {"orderId": "ORD-T", "paymentMethod": method,
+    await HANDLERS[handlers.g5("submit-payment")](job(handlers.g5("submit-payment"), {"orderId": "ORD-T", "paymentMethod": method,
                                                             "orderTotal": 48.60}, retries=retries))
     await asyncio.sleep(0.05)
     return published
@@ -112,7 +112,7 @@ def test_handover_message_starts_fn2_with_the_order_variables():
     handlers.set_client(FakeClient())
     v = {"orderId": "ORD-H", "customerId": "demo", "orderTotal": 12.05, "producerOrders": [], "reservationId": "RES-1",
          "reservationExpiresAt": "2026-12-01T12:00:00Z", "basket": [], "orderLines": []}
-    asyncio.run(HANDLERS[handlers.fn2("start-payment")](job(handlers.fn2("start-payment"), v)))
+    asyncio.run(HANDLERS[handlers.g5("start-payment")](job(handlers.g5("start-payment"), v)))
     name, key, variables, message_id = published[0]
     model = (MODELS / "process-payment.bpmn").read_text(encoding="utf-8")
     assert f'name="{name}"' in model and key == "ORD-H" and message_id.endswith("ORD-H")
@@ -146,12 +146,12 @@ def test_payment_service_unavailable_fails_then_throws_the_bpmn_error():
 def test_stock_taken_after_the_check_throws_insufficient_stock(monkeypatch):
     monkeypatch.setenv("MOCK_STOCK_TAKEN", "P-201")
     v = {"basket": [dict(line) for line in BASKET]}
-    run("check-stock", v)
+    run(handlers.g5("check-stock"), v)
     assert v["allAvailable"] is True  # the check runs before the other customer takes the stock
     with pytest.raises(BusinessError) as error:
-        run("reserve-stock", v, key=7)
+        run(handlers.g5("reserve-stock"), v, key=7)
     assert error.value.error_code == "INSUFFICIENT_STOCK"
-    run("find-substitutes", v, key=7)
+    run(handlers.g5("find-substitutes"), v, key=7)
     assert [item["productId"] for item in v["unavailableItems"]] == ["P-201"]
 
 
