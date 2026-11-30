@@ -31,7 +31,7 @@ The folder is outside `task1-bpmn/`, because Camunda reads each `.json` file in 
 | `mock_services.py` | The mock catalogue (5 products, 3 producers) and the mock services |
 | `worker.py` | Runs the handlers of one process until you press Ctrl+C: `python worker.py order` or `python worker.py payment` |
 | `deploy.py` | Deploys both processes and their four forms in one deployment. `python deploy.py order` or `python deploy.py payment` deploys one process and its two forms |
-| `start.py` | Starts a test instance of either process. `python start.py handover` starts FN2 through its message start, as the FN1 end event does |
+| `start.py` | Starts a test instance of either process. `python start.py handover` starts FN2 through its message start, as the FN1 end event will do |
 | `check.py` | Offline checks. No cluster is necessary |
 | `scenarios.py` | Runs FN2 end to end on the cluster, with no clicks in Tasklist (section 7) |
 | `tests/test_workers.py` | Unit tests with pytest. No cluster is necessary |
@@ -82,7 +82,7 @@ Use one of these two methods:
 7. After 3 seconds, the mock payment service publishes `payment-confirmed`. In Operate, check that the instance ended at "Order confirmed". Take a screenshot.
 8. Record each run in [test-runs.md](test-runs.md).
 
-FN1 hands over to FN2 with a message (S2). The FN1 end event "Order awaiting payment" runs the job `g5-start-payment`. The payment worker then publishes `g5-order-awaiting-payment`, and the message start of FN2 starts the payment with the order variables. Until the FN1 end event has this job type, start FN2 as in step 5, or test the message start with `python start.py handover`.
+FN1 hands over to FN2 with a message (S2). The FN1 end event "Order awaiting payment" will run the job `g5-start-payment`, after the FN1 owners make it a message end event (requested on PR #186). The payment worker then publishes `g5-order-awaiting-payment`, and the message start of FN2 starts the payment with the order variables. Until the FN1 end event has this job type, start FN2 as in step 5, or test the message start with `python start.py handover`.
 
 ## 7. Other paths
 
@@ -102,7 +102,7 @@ A mock service that is down fails the job until no retries remain. Then the work
 
 ### Automated runs of FN2
 
-`python scenarios.py` runs FN2 end to end, with no clicks in Tasklist. Each scenario starts `process_payment` through its message start, as the FN1 end event does. It runs the payment workers, completes the user tasks through the Orchestration Cluster REST API, and checks the end event.
+`python scenarios.py` runs FN2 end to end, with no clicks in Tasklist. Each scenario starts `process_payment` through its message start, as the FN1 end event will do. It runs the payment workers, completes the user tasks through the Orchestration Cluster REST API, and checks the end event.
 
 | Scenario | Path | Expected end event |
 |---|---|---|
@@ -147,4 +147,4 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `g5-record-failed-notification` | FN2 | Record failed notification | `producerOrder` | None | None |
 | `g5-record-payment` | FN2 | Record payment for settlement | `paymentReference`, `paymentSplit` | `settlementRecordId` | None |
 | `g5-cancel-order` | FN2 | Cancel order | `orderId`, `paymentStatus` | `orderStatus` | None |
-| `g5-start-payment` | FN1 to FN2 | End event "Order awaiting payment" of FN1 | `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId`, `reservationExpiresAt` | None. Publishes `g5-order-awaiting-payment` with `orderId` as the correlation key, which starts FN2 | None |
+| `g5-start-payment` | FN1 to FN2 | End event "Order awaiting payment" of FN1, after the FN1 change (#186) | `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId`, `reservationExpiresAt` | None. Publishes `g5-order-awaiting-payment` with `orderId` as the correlation key, which starts FN2 | None |

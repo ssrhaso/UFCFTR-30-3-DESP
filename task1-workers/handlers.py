@@ -167,8 +167,8 @@ async def split_order(job: Job) -> dict:
     return {"producerOrders": producer_orders}
 
 
-# hand-over from FN1 to FN2 (S2). the end event "Order awaiting payment" of process_order runs this job,
-# and the message starts process_payment. only an order that FN1 placed reaches FN2
+# hand-over from FN1 to FN2 (S2). the end event "Order awaiting payment" of process_order will run this job
+# (the fn1 change requested on #186), and the message starts process_payment. only an order that FN1 placed reaches FN2
 
 HANDOVER_MESSAGE = fn2("order-awaiting-payment")
 HANDOVER_VARIABLES = ("orderId", "customerId", "orderTotal", "producerOrders", "reservationId", "reservationExpiresAt")
@@ -179,7 +179,8 @@ async def start_payment(job: Job) -> dict:
     v = job.variables
     variables = {name: v[name] for name in HANDOVER_VARIABLES if name in v}
     try:
-        # orderId is the correlation key and the message id, so a retried job cannot start a second payment
+        # orderId is the correlation key: while a payment for the order is active, a second message starts no
+        # new instance. the message id also rejects a duplicate within the message time to live (60 s)
         await _client.publish_message(HANDOVER_MESSAGE, correlation_key=v["orderId"], variables=variables,
                                       message_id=f"{HANDOVER_MESSAGE}-{v['orderId']}")
     except MessageAlreadyExistsError:

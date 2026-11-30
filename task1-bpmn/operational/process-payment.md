@@ -43,7 +43,7 @@ The scope is section 4.3 of [functionalities.md](../../requirements/scope/functi
 |---|---|
 | The customer | The two user tasks, in Camunda Tasklist, with the two forms |
 | The process engine | The gateways, the timers, the message events, the compensation and the FEEL script "Calculate producer amounts and commission" |
-| The job workers (6.1) | The 11 service and send tasks (section 8) |
+| The job workers (6.1) | The 11 service and send tasks, and the hand-over job `g5-start-payment` (section 8) |
 | External services | The payment service answers with a message (M06). The notification service tells each producer (M09) |
 
 ## 4. Elements for each point of the scope
@@ -84,10 +84,11 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 
 | Variable | Type | Set by | Read by |
 |---|---|---|---|
-| `orderId` | String | FN1 (input) | Both forms, the workers, the correlation key of both messages |
+| `orderId` | String | FN1 (input) | Both forms, the workers, the correlation key of the three messages |
 | `customerId` | String | FN1 (input) | The assignee of both user tasks |
 | `orderTotal` | Number (GBP) | FN1 (input) | The script task, form `payment-details`, `g5-submit-payment` |
 | `producerOrders` | List of contexts: `producerOrderId`, `producerId`, `subtotal` | FN1 (input) | The script task, the input collection of "Notify each producer" |
+| `reservationId` | String | FN1 (input) | `g5-release-stock`, `g5-update-stock` |
 | `reservationExpiresAt` | String, ISO 8601 date and time | FN1 (input) | The timer "Reservation expired" |
 | `paymentSplit` | Context: `producerAmounts` (list) and `commission` | The script task | `g5-record-payment` |
 | `paymentMethod` | String, for example `pm_card_visa` | Form `payment-details` | `g5-submit-payment` |
@@ -119,7 +120,7 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 |---|---|---|
 | Message | `payment-confirmed` | Correlation key `=orderId`. The payload gives `paymentReference` |
 | Message | `payment-declined` | Correlation key `=orderId` |
-| Message | `g5-order-awaiting-payment` | Message start "Order awaiting payment" (S2). Published by `g5-start-payment` at the FN1 end event, with `orderId` as the correlation key. The payload gives `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt` |
+| Message | `g5-order-awaiting-payment` | Message start "Order awaiting payment" (S2). Published by `g5-start-payment`, which the FN1 end event will run after the FN1 change (#186), with `orderId` as the correlation key. The payload gives `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt` |
 | Error | `PAYMENT_SERVICE_UNAVAILABLE` | Thrown by `g5-submit-payment` after its job retries |
 | Error | `STOCK_UPDATE_FAILED` | Thrown by `g5-update-stock` after its job retries |
 | Error | `NOTIFICATION_FAILED` | Thrown by `g5-notify-producer` after its job retries |
@@ -146,7 +147,7 @@ All groups of the module share one cluster, and other groups use the same plain 
 | `g5-release-stock` | Release stock | Release the reservation of each item |
 | `g5-cancel-order` | Cancel order | Mark the order and its producer orders as cancelled, with `paymentStatus` as the reason |
 | `g5-notify-customer` | Tell the customer | Tell the customer that the order is cancelled, and why (O06) |
-| `g5-start-payment` | End event "Order awaiting payment" of FN1 (S2) | Publish `g5-order-awaiting-payment` with `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt`. `orderId` is the correlation key and the message ID, so a retried job cannot start a second payment |
+| `g5-start-payment` | End event "Order awaiting payment" of FN1, after the FN1 change (S2, #186) | Publish `g5-order-awaiting-payment` with `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt`. While a payment for the order is active, a second message with the same `orderId` starts no new instance. The message ID also rejects a duplicate within the message time to live (60 seconds) |
 
 The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declined` when the answer arrives.
 
@@ -155,7 +156,7 @@ The sandbox webhook or the mock publishes `payment-confirmed` or `payment-declin
 | No. | Proposal in the model | Where to change it |
 |---|---|---|
 | S1 | The FN1 reservation covers the whole payment. When it expires, the event sub-process stops the payment and refunds any payment taken | Start event "Reservation expired" |
-| S2 | A message hand-over (29 Nov 2026). The FN1 end event "Order awaiting payment" runs the job `g5-start-payment`, which publishes `g5-order-awaiting-payment` with `orderId` as the correlation key. The message start "Order awaiting payment" starts FN2, so only a placed order reaches FN2. The plain start "Payment started directly" stays for `start.py`, the Test mode cases and a call activity | Message start event "Order awaiting payment", plain start event "Payment started directly", and the gateway after them |
+| S2 | A message hand-over (29 Nov 2026). The FN1 end event "Order awaiting payment" will run the job `g5-start-payment` (the FN1 change requested on #186), which publishes `g5-order-awaiting-payment` with `orderId` as the correlation key. The message start "Order awaiting payment" starts FN2, so only a placed order reaches FN2. The plain start "Payment started directly" stays for `start.py`, the Test mode cases and a call activity | Message start event "Order awaiting payment", plain start event "Payment started directly", and the gateway after them |
 | S3 | 3 declines, then cancel. For an unavailable service: 3 job retries, a 5-minute answer timeout, a wait of 1 minute and one more cycle, then cancel | "Decline limit reached?", "Try again?", the two timers |
 | S4 | Each producer amount is 95% of its subtotal, rounded half up to 2 decimal places. The commission is the rest of the total, so the parts always add up to the total (NFR05) | Script task "Calculate producer amounts and commission" |
 

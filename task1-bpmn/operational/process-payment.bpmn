@@ -62,11 +62,11 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="StartEvent_OrderAwaitingPayment" name="Payment started directly">
-      <bpmn:documentation>Direct start with the variables of a confirmed order: start.py payment, the Test mode cases P1 to P8, or a call activity. Input variables: orderId, customerId, orderTotal, producerOrders, reservationExpiresAt. In normal use, FN1 starts FN2 through the message start "Order awaiting payment" (S2).</bpmn:documentation>
+      <bpmn:documentation>Direct start with the variables of a confirmed order: start.py payment, the Test mode cases P1 to P8, or a call activity. Input variables: orderId, customerId, orderTotal, producerOrders, reservationId, reservationExpiresAt. In normal use, FN1 starts FN2 through the message start "Order awaiting payment" (S2).</bpmn:documentation>
       <bpmn:outgoing>Flow_Start_Calculate</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:startEvent id="StartEvent_OrderAwaitingPaymentMessage" name="Order awaiting payment">
-      <bpmn:documentation>S2, R06. The hand-over from FN1. The end event "Order awaiting payment" of process_order runs the job g5-start-payment, which publishes the message g5-order-awaiting-payment. The message carries orderId, customerId, orderTotal, producerOrders, reservationId and reservationExpiresAt. orderId is the correlation key, so one order cannot start two payments. Only an order that FN1 placed starts FN2.</bpmn:documentation>
+      <bpmn:documentation>S2, R06. The hand-over from FN1. The end event "Order awaiting payment" of process_order will run the job g5-start-payment (the FN1 change requested on #186), which publishes the message g5-order-awaiting-payment. The message carries orderId, customerId, orderTotal, producerOrders, reservationId and reservationExpiresAt. orderId is the correlation key, so while a payment for an order is active, a second message for it starts no new instance. Only an order that FN1 placed starts FN2.</bpmn:documentation>
       <bpmn:outgoing>Flow_MessageStart_Join</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_OrderAwaitingPayment" messageRef="Message_OrderAwaitingPayment" />
     </bpmn:startEvent>

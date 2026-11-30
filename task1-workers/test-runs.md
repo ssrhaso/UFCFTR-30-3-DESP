@@ -133,7 +133,9 @@ All 8 runs passed.
 
 ## Hand-over from FN1 to FN2 (S2)
 
-FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event "Order awaiting payment" will send through the job `g5-start-payment`. Until the FN1 end event has this job type, the run publishes the same message from a script, with the variables of `start.py handover`.
+FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event "Order awaiting payment" will send through the job `g5-start-payment`. Until the FN1 end event has this job type, the runs publish the same message from a script, with the variables of `start.py handover`. In H1 only, the test script set `reservationExpiresAt` to 1 minute after the publication.
+
+These runs have no screenshots. The evidence of each run is its process instance key, which opens the run in Operate. H1 ran before `scenarios.py` existed, and its result comes from the worker log. For H2 to H4, `scenarios.py` read the state and the end events of each instance through the REST API.
 
 | Run | Path | Input | Steps | Result | Process instance key | Status |
 |---|---|---|---|---|---|---|
@@ -145,4 +147,4 @@ FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event
 
 H2 to H4 ran on 30 Nov 2026 against `process_payment` version 7. `scenarios.py` completed the user tasks through the Orchestration Cluster REST API, with the same values that a customer selects in Tasklist. These runs are the first FN2 runs with the workers and the mock payment service. The paths of P5 and P6 (payment service unavailable and no answer) still need a run with the workers.
 
-Still to do: the same runs from FN1, after the FN1 end event becomes a message end event (#186).
+Still to do: the same runs from FN1, after the FN1 owners make the end event "Order awaiting payment" a message end event (requested on PR #186).
