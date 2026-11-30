@@ -3,7 +3,7 @@
   "testCases": [
     {
       "name": "F1 Main path: the order is confirmed",
-      "description": "All items available, the customer confirms. \n\nService tasks completed by hand in Test mode.\n\nChecks the 48 hour date (earliestFulfilmentAt) and the end at Order awaiting payment",
+      "description": "Checks the 48 hour date (each earliestDate in arrangements is the reservation expiry plus 48 hours) and the end at Order awaiting payment",
       "instructions": [
         {
           "type": "CREATE_PROCESS_INSTANCE",
