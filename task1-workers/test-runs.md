@@ -46,7 +46,7 @@ An earlier run of the main path on version 7 (2251799869555424) found that the r
 - [x] The three timers fire at the expected times: the reminder, the stock hold expiry and the amend time limit (O6, O9)
 - [x] The order total includes the surplus discount, and the producer subtotals add up to the order total (O1, O5)
 - [x] O7 and O8 again, with no other worker on the cluster (the second attempts)
-- [ ] An amendment that leaves the basket empty. Known issue: the process continues with an empty order. The model needs a gateway "Anything left to order?" (5.3, #172)
+- [x] An amendment that leaves the basket empty ends at "Order not placed: no items left", through the gateway "Anything left to order?" (5.3, #172; run E4 on 30 Nov 2026)
 
 ### Known issues
 
@@ -128,8 +128,8 @@ All 8 runs passed.
 - [x] Compensation refunds only the requests that reached the service: none in P5, 2 in P6 and 1 in P7
 - [x] The four sandbox methods of the Form `payment-details` reach the process as `paymentMethod`
 - [x] No Form and no process variable holds a card number or a card security code. `paymentMethod` holds only a sandbox method ID (NFR03)
-- [ ] The job types in Operate agree with section 8 of `process-payment.md` (after the workers exist)
-- [ ] The runs with the workers and the mock payment service (6.3)
+- [x] The job types in Operate agree with section 8 of `process-payment.md`: the workers completed every job of W1 to W6 with the `g5-` job types (30 Nov 2026)
+- [x] The runs with the workers and the mock payment service (6.3): W1 to W6 and H1 to H5 (30 Nov 2026)
 
 ## Hand-over from FN1 to FN2 (S2)
 
@@ -146,6 +146,25 @@ These runs have no screenshots. The evidence of each run is its process instance
 | H4 | W3 of `scenarios.py`: decline, then cancel | Message for ORD-BEFAA044 | "Give payment details": `pm_card_chargeDeclined`. "Choose to retry or cancel": `CANCEL` | "Customer cancelled", then "Order cancelled" | 4503599683130533 | Passed |
 | H5 | FN1 to FN2: the FN1 end event starts FN2, and the payment succeeds | `process_order` version 14 and `process_payment` version 9, with `python worker.py order` and `python worker.py payment`. Order ORD-00EAB5CF with the default basket of `start.py order` and the postcode BS16 1QY | "Review and confirm order": confirm. "Give payment details": `pm_card_visa` | FN1 ended at "Order awaiting payment" after the job `g5-start-payment`, and FN2 started in the same second with "Give payment details" open. No script published the message. `orderTotal` = 12.05, and the earliest date of both producers is 2 Dec 2026 10:47 UTC, 48 hours after the end of the stock hold. FN2 ended at "Order confirmed", with "Payment accepted" and "Producer notified". `paymentReference` = pi_mock-901B1027, producer amounts 7.60 and 3.85, commission 0.60. All jobs of both instances had `g5-` job types (9 in FN1, 6 in FN2), and neither instance had an incident | FN1 6755399496829069, FN2 6755399496829267 | Passed |
 
-H2 to H4 ran on 30 Nov 2026 against `process_payment` version 7. `scenarios.py` completed the user tasks through the Orchestration Cluster REST API, with the same values that a customer selects in Tasklist. These runs are the first FN2 runs with the workers and the mock payment service. The paths of P5 and P6 (payment service unavailable and no answer) still need a run with the workers.
+H2 to H4 ran on 30 Nov 2026 against `process_payment` version 7. `scenarios.py` completed the user tasks through the Orchestration Cluster REST API, with the same values that a customer selects in Tasklist. These runs are the first FN2 runs with the workers and the mock payment service. W4 and W5 in the next section ran the paths of P5 and P6 (payment service unavailable and no answer) with the workers.
 
 Since 30 Nov 2026, the FN1 end event "Order awaiting payment" sends this message: Shamy ran order ORD-AAC140D2 from FN1 through to the payment (comment on PR #186). H5 ran on 30 Nov 2026 with the `g5-` job types on the FN1 diagram (`process_order` version 14, Git sync 6.1b-shamy-6). The payment task of H5 was completed through the Orchestration Cluster REST API with `pm_card_visa`, as in H2 to H4.
+
+## Runs with scenarios.py (30 Nov 2026)
+
+`python scenarios.py` ran these scenarios on the module cluster against `process_order` version 14 and `process_payment` version 9, with all job types prefixed `g5-`. The script ran the workers of both processes and completed the user tasks through the Orchestration Cluster REST API. It read the state and the end events of each instance through the REST API. The evidence of each run is its process instance key, which opens the run in Operate.
+
+| Run | Path | User task answers | Result | Process instance keys | Status |
+|---|---|---|---|---|---|
+| E1 | FN1 to FN2: confirm, then pay | Review: `confirm`. Payment details: `pm_card_visa` | FN1 "Order awaiting payment". FN2 started by itself and ended at "Order confirmed" | FN1 2251799870080977, FN2 6755399496840055 | Passed |
+| E2 | FN1 to FN2: amend with a substitute, confirm, then pay | Amend: `amend` with P-301. Review: `confirm`. Payment details: `pm_card_visa` | The substitutes carried `allergenInfo`. FN1 "Order awaiting payment", FN2 "Order confirmed" | FN1 4503599683159276, FN2 4503599683159483 | Passed |
+| E3 | FN1: cancel at the review | Review: `cancel` | "Order not placed". No FN2 instance started in the next 10 seconds | FN1 6755399496840457 | Passed |
+| E4 | FN1: the only item (P-202) is unavailable, and no substitute is taken | Amend: `amend` with no substitute | "Anything left to order?" (No), "Order not placed: no items left". No FN2 instance started | FN1 4503599683159812 | Passed |
+| W1 | The payment succeeds (P1) | Payment details: `pm_card_visa` | "Order confirmed" | 6755399496838703 | Passed |
+| W2 | Decline, retry, then success (P2) | `pm_card_chargeDeclined`, `RETRY`, `pm_card_visa` | "Order confirmed" after one decline | 4503599683157867 | Passed |
+| W3 | Decline, then cancel (P4) | `pm_card_chargeDeclined`, `CANCEL` | "Customer cancelled", then "Order cancelled" | 4503599683158148 | Passed |
+| W4 | The payment service is unavailable (P5) | `pm_simulate_unavailable` | `g5-submit-payment` threw `PAYMENT_SERVICE_UNAVAILABLE` after its retries, the second attempt failed too, then "Service unavailable" and "Order cancelled" | 6755399496839082 | Passed |
+| W5 | The payment service does not answer (P6) | `pm_simulate_no_answer` | Two requests with no answer, 6 minutes apart. The compensation "Refund payment" ran 2 times (nothing to refund), then "Service unavailable" and "Order cancelled", with `paymentStatus` `SERVICE_UNAVAILABLE` | 2251799870081843 | Passed |
+| W6 | Three declines (P3) | `pm_card_chargeDeclined`, `RETRY`, `pm_card_chargeDeclined`, `RETRY`, `pm_card_chargeDeclined` | "Decline limit reached", then "Order cancelled" | 6755399496841133 | Passed |
+
+W1 to W6 cover the paths of P1 to P6 with the workers, and H1 covers the expiry path of P7. `check.py` checks the commission rounding of P8.

@@ -33,7 +33,7 @@ The folder is outside `task1-bpmn/`, because Camunda reads each `.json` file in 
 | `deploy.py` | Deploys both processes and their four forms in one deployment. `python deploy.py order` or `python deploy.py payment` deploys one process and its two forms |
 | `start.py` | Starts a test instance of either process. `python start.py handover` starts FN2 through its message start, as the FN1 end event does |
 | `check.py` | Offline checks. No cluster is necessary |
-| `scenarios.py` | Runs FN2 end to end on the cluster, with no clicks in Tasklist (section 7) |
+| `scenarios.py` | Runs FN1 and FN2 end to end on the cluster, with no clicks in Tasklist (section 7) |
 | `tests/test_workers.py` | Unit tests with pytest. No cluster is necessary |
 | `requirements-dev.txt` | The packages for the unit tests |
 | `connection.py` | The connection to the cluster, with the settings of `.env` |
@@ -99,17 +99,24 @@ FN1 hands over to FN2 with a message (S2). The FN1 end event "Order awaiting pay
 
 A mock service that is down fails the job until no retries remain. Then the worker throws the BPMN error of the model, for example `PAYMENT_SERVICE_UNAVAILABLE`.
 
-### Automated runs of FN2
+### Automated runs of FN1 and FN2
 
-`python scenarios.py` runs FN2 end to end, with no clicks in Tasklist. Each scenario starts `process_payment` through its message start, as the FN1 end event does. It runs the payment workers, completes the user tasks through the Orchestration Cluster REST API, and checks the end event.
+`python scenarios.py` runs the processes end to end on the cluster, with no clicks in Tasklist. An E scenario starts `process_order`. A W scenario starts `process_payment` through its message start, as the FN1 end event does. The script runs the workers of both processes, completes the user tasks through the Orchestration Cluster REST API, and checks the end event of each instance. When FN1 does not place the order, it also checks that FN2 does not start.
 
-| Scenario | Path | Expected end event |
+| Scenario | Path | Expected end events |
 |---|---|---|
+| E1 | FN1 to FN2: confirm, then pay | "Order awaiting payment", then "Order confirmed" |
+| E2 | FN1 to FN2: amend with a substitute, confirm, then pay. Also checks that the substitutes carry their allergens | "Order awaiting payment", then "Order confirmed" |
+| E3 | FN1: cancel at the review | "Order not placed", and FN2 does not start |
+| E4 | FN1: the only item is unavailable, and no substitute is taken | "Order not placed: no items left", and FN2 does not start |
 | W1 | The payment succeeds | "Order confirmed" |
 | W2 | Decline, retry, then success | "Order confirmed" |
 | W3 | Decline, then cancel | "Order cancelled" |
+| W4 | The payment service is unavailable (P5) | "Service unavailable", then "Order cancelled" |
+| W5 | The payment service does not answer (P6). Takes about 11 minutes, because of the timers | "Service unavailable", then "Order cancelled" |
+| W6 | Three declines (P3) | "Decline limit reached", then "Order cancelled" |
 
-Deploy the current model first (`python deploy.py payment --ref HEAD`). `python scenarios.py W2` runs one scenario. The script uses the API client of `.env`. It finds the REST address from `ZEEBE_ADDRESS`, or from `ZEEBE_REST_ADDRESS` when you set it. The script exits with code 1 when a scenario fails.
+Deploy the current models first (`python deploy.py --ref HEAD`). `python scenarios.py` runs all scenarios except W5. `python scenarios.py W5 E2` runs the scenarios that you name. The script uses the API client of `.env`. It finds the REST address from `ZEEBE_ADDRESS`, or from `ZEEBE_REST_ADDRESS` when you set it. It tries a REST call again after a short outage of the gateway (502, 503 or 504). The script exits with code 1 when a scenario fails.
 
 ## 8. Limits
 
