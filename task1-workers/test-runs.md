@@ -139,4 +139,10 @@ FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event
 |---|---|---|---|---|---|---|
 | H1 | FN2 started by the message, then the reservation expires | `process_payment` version 7, deployed on 30 Nov 2026 with `python deploy.py payment --ref origin/6.1`. Message `g5-order-awaiting-payment` for ORD-28F40A88 (message key 6755399496802883), `reservationExpiresAt` 1 minute after the publication | None. The workers of `python worker.py payment` ran | The message start "Order awaiting payment" created the instance. After 1 minute, "Reservation expired" stopped the payment, and `g5-notify-customer` told the customer: order cancelled, reason `RESERVATION_EXPIRED` | 6755399496802884 | Passed |
 
-Still to do: the same run from FN1, after the FN1 end event becomes a message end event (#186).
+| H2 | W1 of `scenarios.py`: the payment succeeds | Message for ORD-B7CF58B0 | "Give payment details": `pm_card_visa` | "Order confirmed", with "Payment accepted" and "Producer notified". The workers ran `g5-submit-payment`, `g5-confirm-order`, `g5-update-stock`, `g5-notify-producer` (2 times) and `g5-record-payment` | 4503599683130266 | Passed |
+| H3 | W2 of `scenarios.py`: decline, retry, then success | Message for ORD-92D00815 | "Give payment details": `pm_card_chargeDeclined`. "Choose to retry or cancel": `RETRY`. "Give payment details": `pm_card_visa` | "Order confirmed" after one decline | 2251799870047939 | Passed |
+| H4 | W3 of `scenarios.py`: decline, then cancel | Message for ORD-BEFAA044 | "Give payment details": `pm_card_chargeDeclined`. "Choose to retry or cancel": `CANCEL` | "Customer cancelled", then "Order cancelled" | 4503599683130533 | Passed |
+
+H2 to H4 ran on 30 Nov 2026 against `process_payment` version 7. `scenarios.py` completed the user tasks through the Orchestration Cluster REST API, with the same values that a customer selects in Tasklist. These runs are the first FN2 runs with the workers and the mock payment service. The paths of P5 and P6 (payment service unavailable and no answer) still need a run with the workers.
+
+Still to do: the same runs from FN1, after the FN1 end event becomes a message end event (#186).
