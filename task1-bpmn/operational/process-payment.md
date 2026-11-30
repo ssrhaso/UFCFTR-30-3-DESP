@@ -32,6 +32,7 @@ The scope is section 4.3 of [functionalities.md](../../requirements/scope/functi
 |---|---|
 | Customer pool (top) | The customer's own steps: the order placed in FN1, the payment details and the order confirmation. Not executable |
 | Network pool | `process_payment`, the executable process. The lanes are the functions of the strategic model: F03 Finance and settlements, F01 Catalogue management and F02 Order management |
+| Start (left of the network pool) | Two start events join at a gateway. The message start "Order awaiting payment" is the hand-over from FN1 (S2). The plain start "Payment started directly" is for `start.py payment`, the Test mode cases and a call activity |
 | Sub-process "Take payment" | The payment details, the payment request, the wait for the answer, the decline loop and the unavailable loop. Its event sub-process handles the expiry of the stock reservation |
 | After "Take payment" | The gateway "Payment successful?". Yes: confirm the order, then update the stock, notify each producer and record the payment, in parallel. No: release the stock, cancel the order and tell the customer |
 | Collapsed pools (bottom) | Payment service (E01, sandbox or mock), Notification service (E03) and Producer (A04) |
@@ -118,6 +119,7 @@ No variable holds a card number or a card security code (NFR03). `paymentMethod`
 |---|---|---|
 | Message | `payment-confirmed` | Correlation key `=orderId`. The payload gives `paymentReference` |
 | Message | `payment-declined` | Correlation key `=orderId` |
+| Message | `g5-order-awaiting-payment` | Message start "Order awaiting payment" (S2). Published by `g5-start-payment` at the FN1 end event, with `orderId` as the correlation key. The payload gives `orderId`, `customerId`, `orderTotal`, `producerOrders`, `reservationId` and `reservationExpiresAt` |
 | Error | `PAYMENT_SERVICE_UNAVAILABLE` | Thrown by `g5-submit-payment` after its job retries |
 | Error | `STOCK_UPDATE_FAILED` | Thrown by `g5-update-stock` after its job retries |
 | Error | `NOTIFICATION_FAILED` | Thrown by `g5-notify-producer` after its job retries |

@@ -14,7 +14,7 @@ The runs used version 8 of `process_order`, deployed on 27 Nov 2026 with `python
 
 In each run:
 
-- `python worker.py` ran the job workers and the mock stock and postcode services. A mock switch was set in front of the command for the run that needed it, for example `MOCK_STOCK_TAKEN=P-201 python worker.py`.
+- `python worker.py` ran the job workers and the mock stock and postcode services. Since `2033ddc`, the same command is `python worker.py order`. A mock switch was set in front of the command for the run that needed it, for example `MOCK_STOCK_TAKEN=P-201 python worker.py`.
 - `python start.py order` started the instance, with `--unavailable` (adds the Rye loaf, which has no stock) or `--no-postcode` where the path needs it.
 - The tester completed the user tasks in Tasklist as the customer (`CUSTOMER_ID`).
 - `On.png` shows the instance in Operate (history and variables). `On-test.png` shows the path that the instance took in the diagram.
