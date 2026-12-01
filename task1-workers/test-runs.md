@@ -133,14 +133,13 @@ All 8 runs passed.
 
 ## Hand-over from FN1 to FN2 (S2)
 
-FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event "Order awaiting payment" will send through the job `g5-start-payment`. Until the FN1 end event has this job type, the runs publish the same message from a script, with the variables of `start.py handover`. In H1 only, the test script set `reservationExpiresAt` to 1 minute after the publication.
+FN2 starts from the message `g5-order-awaiting-payment`, which the FN1 end event "Order awaiting payment" sends through the job `g5-start-payment`. H1 to H4 ran before the FN1 end event had this job type, so a script published the same message, with the variables of `start.py handover`. In H1 only, the test script set `reservationExpiresAt` to 1 minute after the publication. In H5, the FN1 end event sent the message, and no script published it.
 
 These runs have no screenshots. The evidence of each run is its process instance key, which opens the run in Operate. H1 ran before `scenarios.py` existed, and its result comes from the worker log. For H2 to H4, `scenarios.py` read the state and the end events of each instance through the REST API.
 
 | Run | Path | Input | Steps | Result | Process instance key | Status |
 |---|---|---|---|---|---|---|
 | H1 | FN2 started by the message, then the reservation expires | `process_payment` version 7, deployed on 30 Nov 2026 with `python deploy.py payment --ref origin/6.1`. Message `g5-order-awaiting-payment` for ORD-28F40A88 (message key 6755399496802883), `reservationExpiresAt` 1 minute after the publication | None. The workers of `python worker.py payment` ran | The message start "Order awaiting payment" created the instance. After 1 minute, "Reservation expired" stopped the payment, and `g5-notify-customer` told the customer: order cancelled, reason `RESERVATION_EXPIRED` | 6755399496802884 | Passed |
-
 | H2 | W1 of `scenarios.py`: the payment succeeds | Message for ORD-B7CF58B0 | "Give payment details": `pm_card_visa` | "Order confirmed", with "Payment accepted" and "Producer notified". The workers ran `g5-submit-payment`, `g5-confirm-order`, `g5-update-stock`, `g5-notify-producer` (2 times) and `g5-record-payment` | 4503599683130266 | Passed |
 | H3 | W2 of `scenarios.py`: decline, retry, then success | Message for ORD-92D00815 | "Give payment details": `pm_card_chargeDeclined`. "Choose to retry or cancel": `RETRY`. "Give payment details": `pm_card_visa` | "Order confirmed" after one decline | 2251799870047939 | Passed |
 | H4 | W3 of `scenarios.py`: decline, then cancel | Message for ORD-BEFAA044 | "Give payment details": `pm_card_chargeDeclined`. "Choose to retry or cancel": `CANCEL` | "Customer cancelled", then "Order cancelled" | 4503599683130533 | Passed |
