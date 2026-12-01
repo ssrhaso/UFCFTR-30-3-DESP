@@ -1,6 +1,5 @@
 # Plan to integrate Task 1 into the Task 2 system
 
-**Task:** 11.3 ([#178](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/178)), part of 11 Model consistency and Task 2 readiness ([#184](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/184))
 **Author:** Ishaq Modassir Mushtaq
 **Status:** draft for review. Each **Proposal** is a design choice of this plan that the group confirms or changes. Section 7 lists the questions for the module team.
 
