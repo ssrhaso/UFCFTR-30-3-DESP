@@ -1131,6 +1131,19 @@
       },
       "source": "d00a033d-e8f5-558e-be8d-d64994afb06e",
       "target": "2497f8d9-3be8-50ad-83c5-4a0001f8f529"
+    },
+    {
+      "id": "1e208cb6-06f3-5e18-8dad-ccb433004550",
+      "text": "Retry or cancel after decline",
+      "type": "istar.Task",
+      "x": 1590,
+      "y": 2050,
+      "customProperties": {
+        "ID": "SD44",
+        "Source": "O03, O04, B11"
+      },
+      "source": "b94e90ab-939d-562a-98e7-73c6a3a32659",
+      "target": "fe99ee34-1edf-5f0b-88a1-7a5ec74aebd1"
     }
   ],
   "links": [
@@ -2103,6 +2116,18 @@
       "source": "83603a69-3f10-580d-97ae-cc1a20a79e58",
       "target": "d65b85f5-af80-512c-9af5-78b30dfb3bba",
       "label": "hurt"
+    },
+    {
+      "id": "964e698a-e45d-5cd0-b1fb-7de8da27bad9",
+      "type": "istar.DependencyLink",
+      "source": "b94e90ab-939d-562a-98e7-73c6a3a32659",
+      "target": "1e208cb6-06f3-5e18-8dad-ccb433004550"
+    },
+    {
+      "id": "afcd8116-f21d-5c9a-b456-8f76f2f8368c",
+      "type": "istar.DependencyLink",
+      "source": "1e208cb6-06f3-5e18-8dad-ccb433004550",
+      "target": "fe99ee34-1edf-5f0b-88a1-7a5ec74aebd1"
     }
   ],
   "display": {
@@ -2733,11 +2758,32 @@
       "backgroundColor": "#D9CCF2",
       "width": 110,
       "height": 44
+    },
+    "1e208cb6-06f3-5e18-8dad-ccb433004550": {
+      "backgroundColor": "#B9DCFA",
+      "width": 110,
+      "height": 44
+    },
+    "b974e867-6ba6-4dc8-a62a-8268b8361ec0": {
+      "vertices": [
+        {
+          "x": 900,
+          "y": 1830
+        }
+      ]
+    },
+    "5c90c27b-b167-4cce-b29a-516904ad5e41": {
+      "vertices": [
+        {
+          "x": 1050,
+          "y": 2120
+        }
+      ]
     }
   },
   "tool": "pistar.2.1.0",
   "istar": "2.0",
-  "saveDate": "Mon, 16 Nov 2026 06:03:08 GMT",
+  "saveDate": "Sat, 05 Dec 2026 21:12:13 GMT",
   "diagram": {
     "width": 6268,
     "height": 3420,

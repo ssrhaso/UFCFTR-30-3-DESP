@@ -693,6 +693,19 @@
       },
       "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
       "target": "98718bae-0df1-50ce-9ef0-c403ed7fc0a0"
+    },
+    {
+      "id": "e9b503a0-ffe4-5bba-a58d-1bedba92cfae",
+      "text": "Retry or cancel after decline",
+      "type": "istar.Task",
+      "x": 670,
+      "y": 460,
+      "customProperties": {
+        "ID": "SD44",
+        "Source": "O03, O04, B11"
+      },
+      "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
+      "target": "de005d64-cb25-52c4-8944-b85794f4a573"
     }
   ],
   "links": [
@@ -1241,6 +1254,18 @@
       "type": "istar.DependencyLink",
       "source": "7f45fc28-2dc9-4a32-aa31-37da94c85e3f",
       "target": "98718bae-0df1-50ce-9ef0-c403ed7fc0a0"
+    },
+    {
+      "id": "dd2adb1f-cdd4-50a9-8a3f-1d30082a8c15",
+      "type": "istar.DependencyLink",
+      "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
+      "target": "e9b503a0-ffe4-5bba-a58d-1bedba92cfae"
+    },
+    {
+      "id": "e35d6fdb-546c-55dc-b583-b8f58db3d8d5",
+      "type": "istar.DependencyLink",
+      "source": "e9b503a0-ffe4-5bba-a58d-1bedba92cfae",
+      "target": "de005d64-cb25-52c4-8944-b85794f4a573"
     }
   ],
   "display": {
@@ -1574,11 +1599,16 @@
       "backgroundColor": "#D9CCF2",
       "width": 110,
       "height": 44
+    },
+    "e9b503a0-ffe4-5bba-a58d-1bedba92cfae": {
+      "width": 110,
+      "height": 44,
+      "backgroundColor": "#B9DCFA"
     }
   },
   "tool": "pistar.2.1.0",
   "istar": "2.0",
-  "saveDate": "Mon, 16 Nov 2026 05:43:12 GMT",
+  "saveDate": "Sat, 05 Dec 2026 21:12:13 GMT",
   "diagram": {
     "width": 3076,
     "height": 1768,
