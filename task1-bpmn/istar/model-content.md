@@ -68,6 +68,7 @@ Each row is one dependency. "UC2" in the last column marks the dependencies that
 | SD07 | Marketplace platform | Review and confirm order | Task | Customer | M04, B05 | UC2 |
 | SD08 | Marketplace platform | Amend unavailable items | Task | Customer | O01, O02, B02 | UC2 |
 | SD09 | Marketplace platform | Give payment details | Task | Customer | O05, B10, NFR03 (no card data) | UC2 |
+| SD44 | Marketplace platform | Retry or cancel after decline | Task | Customer | O03, O04, B11 | UC2 |
 
 ### 4.2 Producer
 
@@ -353,6 +354,7 @@ In the SR model, each UC2 dependency of section 4 starts and ends at an element 
 | SD28 Reliable, consistent suppliers | Community group buyer (closed role) | BRF Network (the actor) |
 | SD29 Low supplier admin | Restaurant or café buyer (closed role) | Marketplace platform (the actor) |
 | SD43 Payment reference | MP16 Submit payment | Payment service (closed) |
+| SD44 Retry or cancel after decline | MP22 Let customer retry or cancel | CU11 Retry or cancel after decline |
 
 ## 6. Tensions and competing goals
 
@@ -428,6 +430,7 @@ Each softgoal comes from a candidate in the last column of the non-functional re
 | DI8 | In the SR model, the three customer segments are closed roles with SD27 to SD29, and each customer dependency starts at a leaf element. SD05 ends at MP08, not at MP10 | 4.2 ([#149](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/149)). A refined or contributed element cannot be a depender (iStar 2.0 Guide, p. 14). MP08 gives the producers and the arrangements that the customer reviews (B03, row U4 of traceability.md) |
 | DI9 | In the SR model, SD15 starts at PR07, SD18 at PR09 and SD23 at MP24 | 4.2 ([#149](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/149)). They started at PR13, PR14 and MP23, which are contributed or refined elements, so piStar listed four errors. PR07 needs the lead time to prepare the orders (NFR07). The audit trail comes with the weekly settlement PR09, which helps PR14 (CS p. 2). MP24 is the chosen means for MP23, and it needs the service to be available again (B12). The leads of 4.3 and 4.4 check these three |
 | DI10 | The customer gives payment details (CU10, and SD09 as a task dependency). The payment reference is a resource that the Marketplace platform gets from the Payment service (SD43). No element name says "sandbox" | Sprint 2 Review feedback of 19 Nov 2026, applied in a follow-up to 4.2 ([#149](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/149)). The reference belongs to the system side, for confidentiality, privacy and security. FN2 already takes `paymentReference` from the message `payment-confirmed` |
+| DI11 | PR09 Weekly settlement received, a goal, depends on SD17 Weekly settlement with statement, a resource | The type of a dependum says what the dependee gives. iStar 2.0 does not tie it to the type of the depender element (iStar 2.0 Guide), so a goal can depend on a resource. PR09 is a leaf, so it can be a depender (README section 3). The producer reaches PR09 when the network hands over the settlement and its statement (NW06), and SD17 is the same resource in the SD model |
 
 ## 9. Questions for the stand-up
 

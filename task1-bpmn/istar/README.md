@@ -21,7 +21,7 @@ The rules in this README follow the Week 12 lecture on i* (AlHaj Hassan, 2026) a
 | `colour-key.png` | Colour of each element type | Current |
 | [model-content.md](model-content.md) | Elements, IDs, sources, tensions and decisions | Current |
 
-**Proposal (decision D1 in section 9):** use one current file for each model, and keep the drafts unchanged. The lab sheet asks the group to save revised versions and to keep the drafts. It also asks for an editable source and a readable image of each model (UWE Bristol, 2026).
+**Decision D1 (section 9), done since #161:** one current file for each model, and the drafts stay unchanged. The lab sheet asks the group to save revised versions and to keep the drafts. It also asks for an editable source and a readable image of each model (UWE Bristol, 2026).
 
 | Model | Current source | Current export |
 |---|---|---|
@@ -235,7 +235,7 @@ The strategic BPMN model shows the order of the work. The i* models add the reas
 
 | No. | i* element or dependency | Kind (slide 24) | Requirement or question | Related BPMN stage or evidence |
 |---|---|---|---|---|
-| R1 | MP22 Let customer retry or cancel, and CU11 Retry or cancel after decline | Task | **Gap.** No dependency connects these two tasks, in the draft or in #161. The platform cannot do MP22 without a decision from the customer. Add a task dependency "Retry or cancel after decline" from the platform to the Customer, as SD07 and SD08 do | FN2 decline path (B11, U9) |
+| R1 | MP22 Let customer retry or cancel, and CU11 Retry or cancel after decline | Task | **Closed by SD44.** This was a gap: no dependency connected these two tasks, in the draft or in #161. The platform cannot do MP22 without a decision from the customer. SD44 Retry or cancel after decline is now a task dependency from the platform to the Customer, as SD07 and SD08 are | FN2 decline path (B11, U9) |
 | R2 | SD24 Notifications delivered (Marketplace platform on Notification service) | Dependency | What does FN2 do when a producer notification fails after a successful payment? The order is paid, so FN2 must not cancel it. NFR04 requires a modelled end | `notify-producer` (B16, B23). **Answered in #166:** "Record failed notification", and the order stays confirmed |
 | R3 | MP20 Record every payment attempt, with a Make contribution to MP32 Auditability | Task | Which element records each attempt? No operational element is planned. NFR08 requires the reference, the status, the amounts and the time | `submit-payment` (5.4). **Answered in #166:** `submit-payment` records each attempt, and `record-payment` stores the result |
 | R4 | SD13 Delivery or collection arrangements (resource from the Producer) | Resource | Who owns the arrangement data, and where does the platform keep it? `identify-producers` needs it, but no process creates it (P01 does not list it) | Process order (B03, B04) |
@@ -248,10 +248,10 @@ The strategic BPMN model shows the order of the work. The i* models add the reas
 
 | No. | Decision | Proposal |
 |---|---|---|
-| D1 | Which file is the current version of each model? | One current file for each model, with the names in section 1. Keep the drafts unchanged |
-| D2 | How does each final diagram show the notation key? | Add `colour-key.png` to each final export |
+| D1 | Which file is the current version of each model? | Done. One current file for each model, with the names in section 1, since PR #161. The drafts are unchanged |
+| D2 | How does each final diagram show the notation key? | Done. `istar-sd.png` and `istar-sr.png` have `colour-key.png` under the diagram |
 | D3 | Do the elements carry their IDs? | Add the ID of model-content.md (for example, CU07) as a property of each element in piStar. The customer part has the properties `ID` and `Source` since 4.2 (#149) |
-| D4 | Add the missing dependency of R1? | Yes. It closes the gap in the decline path of FN2 |
+| D4 | Add the missing dependency of R1? | Done. SD44 Retry or cancel after decline closes the gap in the decline path of FN2 |
 | D5 | One regulator actor or two (E05)? | Question 3 in model-content.md. Keep one actor until the tutor answers |
 
 The tutor has not answered Q1 (delivery) and Q3 (notification and postcode services) of [actors.md](../../requirements/strategic/actors.md). The answers can change E03, E04 and decisions DI4 and DI5.
@@ -307,7 +307,7 @@ In the SR model, the three segments are closed roles above the Customer boundary
 
 **Resources that the customer receives:** SD02 Product information, SD04 Order confirmation, SD36 Food safety notification, SD40 Food miles information and SD42 Surplus produce offer. SD02 and SD04 are in both models, because they belong to Use Case 2. The others are only in the SD model, because they are outside Use Case 2 (the Scope column in section 4 of model-content.md).
 
-**Resources that the customer gives:** SD34 Quality concern report. SD09 Give payment details is not a resource: it is a task that the platform needs from the customer, as SD07 and SD08 are.
+**Resources that the customer gives:** SD34 Quality concern report. SD09 Give payment details is not a resource: it is a task that the platform needs from the customer, as SD07, SD08 and SD44 are.
 
 The educational content of P11 has no dependum of its own. The platform shows it with the products, so it is part of SD02 Product information (interactions.md, section 7.1).
 
@@ -336,6 +336,7 @@ Each row has one depender, one dependum and one dependee. The fifth column gives
 | SD40 | Customer | Food miles information (resource) | Marketplace platform | Only in the SD model | M16, P09, B09 |
 | SD41 | Customer | Order issue resolved (goal) | Marketplace platform | Only in the SD model | P12, M24, M25, D8 |
 | SD42 | Customer | Surplus produce offer (resource) | BRF Network | Only in the SD model | CS p. 2, P10, M21 |
+| SD44 | Marketplace platform | Retry or cancel after decline (task) | Customer | MP22 Let customer retry or cancel to CU11 Retry or cancel after decline | O03, O04, B11 |
 
 **Changes of 4.2:**
 
@@ -349,7 +350,7 @@ Each row has one depender, one dependum and one dependee. The fifth column gives
 
 ### 10.5 Tensions for 4.6
 
-4.2 passes three tensions to 4.6 ([#153](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/153)). The customer side of each one is in the SR model. None has a hurt or break link yet, because 4.6 adds these links.
+4.2 passes three tensions to 4.6 ([#153](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/153)). The customer side of each one is in the SR model. Since 4.6, each one has a hurt link in the SR model.
 
 | ID | Tension | Customer side | Other side | Source |
 |---|---|---|---|---|
@@ -385,6 +386,8 @@ TN7 is the candidate tension "supplier transparency and reduced administration" 
 | SD43, Marketplace platform on Payment service | None | Payment reference (resource) |
 
 **Reason:** FN2 already works this way. The customer gives the payment details in the user task "Give payment details", and `paymentReference` comes from the payment service with the message `payment-confirmed`. NFR01 says that the payment record holds a payment reference, not the card, and NFR03 forbids card data in the forms and the variables. Thus the reference is now between the Marketplace platform and the Payment service. NFR03 and section 4.3 of functionalities.md no longer name a sandbox payment reference as something the customer gives.
+
+SD44 Retry or cancel after decline (section 10.4) is not from the review feedback. It closes gap R1 of section 8.5 (decision D4).
 
 ## 11. References
 

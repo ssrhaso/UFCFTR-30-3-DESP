@@ -174,7 +174,7 @@ The strategic model shows only the happy path (decision D1 of the strategic READ
 |---|---|---|---|
 | Give payment details | CU10 Give payment details, MP16 | Customer pool, through P05 Process payment | B10 |
 | Send payment request, Payment result? | MP16 Submit payment, MP20 Record every payment attempt | P05, M05 and M06 with the Payment service | B10, B20 |
-| Payment declined, Decline limit reached?, Choose to retry or cancel, Retry? | MP21, MP22 Let customer retry or cancel, CU11 | None (happy path) | B11 |
+| Payment declined, Decline limit reached?, Choose to retry or cancel, Retry? | MP21, MP22 Let customer retry or cancel, CU11 through SD44 | None (happy path) | B11 |
 | Payment service unavailable, No answer in 5 minutes, Try again?, Wait before the next attempt | MP23, MP24 Retry, then cancel and release stock | None (happy path) | B12, B17 |
 | Refund payment, Handle reservation expiry | MP13 Reserve stock for a time limit, MP20 | None (happy path) | B08 |
 | Calculate producer amounts and commission | MP17, NW04 through SD19 | P05 in F03 Finance and settlements | B13 |
