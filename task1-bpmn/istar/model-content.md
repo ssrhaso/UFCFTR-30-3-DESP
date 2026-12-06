@@ -11,7 +11,7 @@ This document lists every element of the i* Strategic Dependency (SD) model and 
 - **SD model:** The whole enterprise. It uses the actors of the strategic BPMN model (Figure 1), plus the regulators and the tax authority, which [actors.md](../../requirements/strategic/actors.md) marks as "i* only".
 - **SR model:** Opens the four actors of Use Case 2 (Customer, Producer, BRF Network and Marketplace platform), so that it links to FN1 Process order and FN2 Process payment ([functionalities.md](../../requirements/scope/functionalities.md)).
 
-The IDs of the other documents are used throughout: A01 to A07 and E01 to E06 ([actors.md](../../requirements/strategic/actors.md)), F01 to F05 and P01 to P11 ([processes.md](../../requirements/strategic/processes.md)), M01 to M22 and O01 to O04 ([interactions.md](../../requirements/strategic/interactions.md)), and B01 to B24 and NFR01 to NFR13 ([product-backlog.md](../../requirements/product-backlog.md)).
+The IDs of the other documents are used throughout: A01 to A07 and E01 to E06 ([actors.md](../../requirements/strategic/actors.md)), F01 to F05 and P01 to P12 ([processes.md](../../requirements/strategic/processes.md)), M01 to M25 and O01 to O12 ([interactions.md](../../requirements/strategic/interactions.md)), and B01 to B24 and NFR01 to NFR14 ([product-backlog.md](../../requirements/product-backlog.md)).
 
 ## 2. Notation
 
@@ -91,7 +91,7 @@ These dependencies are the socio-technical boundary: what the organisation expec
 | ID | Depender | Dependum | Type | Dependee | Source | Scope |
 |---|---|---|---|---|---|---|
 | SD19 | BRF Network | 5% commission calculated | Goal | Marketplace platform | B13, NFR05, P05 | UC2 |
-| SD20 | BRF Network | Payment and settlement records | Resource | Marketplace platform | DS3, NFR08 | UC2 |
+| SD20 | BRF Network | Payment and settlement records | Resource | Marketplace platform | DS3, NFR08 | Wider |
 | SD21 | Marketplace platform | Business rules (commission rate, reservation time limit, retry policy) | Resource | BRF Network | W3, S1, S3 in functionalities.md | UC2 |
 
 ### 4.4 External services
@@ -120,7 +120,7 @@ These show why the three segments are separate in actors.md: each one has a diff
 | ID | Depender | Dependum | Type | Dependee | Source | Scope |
 |---|---|---|---|---|---|---|
 | SD30 | Customer | Personal data protected | Softgoal | BRF Network | NFR01 | Wider |
-| SD31 | Regulators | Regulations complied with | Goal | BRF Network | NFR01, CS p. 2 | Wider |
+| SD31 | Data protection and financial services regulators | Regulations complied with | Goal | BRF Network | NFR01, CS p. 2 | Wider |
 | SD32 | Tax authority | Producer tax report | Resource | Producer | P07, E06 in actors.md | Wider |
 | SD33 | Marketplace administrator | Records linking customers, products and producers | Resource | Marketplace platform | R10, DS2, CS p. 2 | Wider |
 | SD34 | Marketplace administrator | Quality concern report | Resource | Customer | M11, UC3 | Wider |
@@ -374,7 +374,7 @@ In the SR model, each UC2 dependency of section 4 starts and ends at an element 
 
 ### 7.1 From the i* models to the BPMN models
 
-The operational models are not built yet. The last two columns use the planned elements of functionalities.md section 4.
+This table was written before the operational models were built. The last two columns use the planned elements of functionalities.md section 4. Section 8 of [README.md](README.md) maps each task of the SR model to the built models.
 
 Since 9 Nov 2026, Figure 1 is the happy path with no gateways (D1 in interactions.md, tutor feedback at the stand-up). Thus an element of an exception path has no element in Figure 1, and its row says so.
 

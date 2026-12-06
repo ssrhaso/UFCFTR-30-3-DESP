@@ -161,7 +161,7 @@ Each dependency has one depender, one dependum and one dependee. The SR model sh
 
 ## 8. Mapping of the SR tasks to the BPMN models
 
-The table maps each task of the SR model. "Out of scope" means that the task is in the strategic model, but not in FN1 or FN2. Section 7.1 of model-content.md maps 17 of these tasks. This section maps all of them.
+The table maps each task of the SR model. "Out of scope" means that the task is in the strategic model, but not in FN1 or FN2. Section 7.1 of model-content.md maps 18 of these tasks. This section maps all of them.
 
 ### 8.1 Customer
 
@@ -169,7 +169,7 @@ The table maps each task of the SR model. "Out of scope" means that the task is 
 |---|---|---|---|---|
 | CU02 | Buy through the marketplace | Customer pool: its messages to P03, P04 and P05 | FN1 and FN2, as seen by the customer | B01 to B17 |
 | CU03 | Buy from farm shops and markets | None. The current practice, a rejected alternative (section 6.1) | None | None |
-| CU05 | Check out the order | Order message to Process order (P04, Orders lane) | `process_order`: the customer user tasks | B02, B05 |
+| CU05 | Check out the order | Order message to Process order (P04, Order management lane) | `process_order`: the customer user tasks | B02, B05 |
 | CU07 | Review and confirm order | Order message to Process order | `process_order`: user task with a Camunda Form | B05 |
 | CU08 | Amend unavailable items | Customer pool (O01, O02) | `process_order`: user task and a loop back to the stock check | B02 |
 | CU09 | Pay for the order | P05 Process payment (F03 Finance and settlements) | `process_payment`: the user tasks "Give payment details" and "Choose to retry or cancel" | B10, B11 |
@@ -209,7 +209,7 @@ The table maps each task of the SR model. "Out of scope" means that the task is 
 | ID | SR task | Strategic BPMN | Operational BPMN (planned) | Stories |
 |---|---|---|---|---|
 | MP02 | Run automated checkout | Process order and Process payment | FN1 and FN2 | B01 to B17 |
-| MP05 | Process order (`process_order`) | Process order (P04, Orders lane) | Process ID `process_order` | B01 to B08 |
+| MP05 | Process order (`process_order`) | Process order (P04, Order management lane) | Process ID `process_order` | B01 to B08 |
 | MP06 | Check stock (`check-stock`) | Process order | Service task `check-stock` | B01, B21 |
 | MP07 | Ask customer to amend order | Process order (O01) | `process_order`: the path from the stock check to the amend user task | B02 |
 | MP08 | Identify producers and arrangements (`identify-producers`) | Process order | Service task `identify-producers` | B03, B04 |
@@ -250,9 +250,9 @@ The strategic BPMN model shows the order of the work. The i* models add the reas
 |---|---|---|
 | D1 | Which file is the current version of each model? | Done. One current file for each model, with the names in section 1, since PR #161. The drafts are unchanged |
 | D2 | How does each final diagram show the notation key? | Done. `istar-sd.png` and `istar-sr.png` have `colour-key.png` under the diagram |
-| D3 | Do the elements carry their IDs? | Add the ID of model-content.md (for example, CU07) as a property of each element in piStar. The customer part has the properties `ID` and `Source` since 4.2 (#149) |
+| D3 | Do the elements carry their IDs? | Open. Add the ID of model-content.md (for example, CU07) as a property of each element in piStar. The customer part has the properties `ID` and `Source` since 4.2 (#149) |
 | D4 | Add the missing dependency of R1? | Done. SD44 Retry or cancel after decline closes the gap in the decline path of FN2 |
-| D5 | One regulator actor or two (E05)? | Question 3 in model-content.md. Keep one actor until the tutor answers |
+| D5 | One regulator actor or two (E05)? | Open. Question 3 in model-content.md. Keep one actor until the tutor answers |
 
 The tutor has not answered Q1 (delivery) and Q3 (notification and postcode services) of [actors.md](../../requirements/strategic/actors.md). The answers can change E03, E04 and decisions DI4 and DI5.
 
