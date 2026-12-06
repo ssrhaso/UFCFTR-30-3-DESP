@@ -1,10 +1,11 @@
-"""Start a test instance of process_order or process_payment.
+"""Start a test instance of process_order, process_payment or settle_producer_payments.
 
     python start.py order                  main path, three items, all in stock
     python start.py order --unavailable    adds the Rye loaf, which has no stock (amend path)
     python start.py order --no-postcode    no postcode, so no food miles
     python start.py payment                FN2 with the example order of process-payment.md
     python start.py handover               FN2 through its message start, as the FN1 end event does (S2)
+    python start.py settlement             P07 at "Settlement run requested", with no variables
 """
 
 import argparse
@@ -67,6 +68,9 @@ async def main(args) -> None:
     else:
         if args.process == "order":
             process_id, variables = "process_order", order_variables(args)
+        elif args.process == "settlement":
+            # the run needs no start variables: g5-collect-settlement-data reads the week from DS3
+            process_id, variables = "settle_producer_payments", {}
         else:
             process_id, variables = "process_payment", payment_variables()
         response = await client.run_process(process_id, variables=variables)
@@ -77,7 +81,7 @@ async def main(args) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("process", choices=["order", "payment", "handover"])
+    parser.add_argument("process", choices=["order", "payment", "handover", "settlement"])
     parser.add_argument("--unavailable", action="store_true", help="order: add an item with no stock")
     parser.add_argument("--no-postcode", action="store_true", help="order: leave out the postcode")
     asyncio.run(main(parser.parse_args()))

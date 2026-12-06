@@ -74,7 +74,7 @@
     <bpmn:serviceTask id="ServiceTask_CollectPayments" name="Collect the week&#39;s payments">
       <bpmn:documentation>R09, R19, DS3. The worker reads the payments of the week that FN2 confirmed, with the amount of each producer and the 5% commission (B13, S4). It subtracts the refunds of the week (R19) and adds the balances that earlier runs carried or held. It marks each balance that it takes with the new settlementRunId, and it skips each balance that has the mark of a run that is still open. Thus two runs never pay the same balance (NFR14). It returns settlementRunId, periodStart, periodEnd, runTotal and producerSettlements: one entry for each producer with producerId, producerName, grossAmount, commission, refunds, carriedIn, netAmount and bankDetailsOnFile.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="collect-settlement-data" retries="3" />
+        <zeebe:taskDefinition type="g5-collect-settlement-data" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_JoinStart_Collect</bpmn:incoming>
       <bpmn:outgoing>Flow_Collect_Approval</bpmn:outgoing>
@@ -109,7 +109,7 @@
     <bpmn:serviceTask id="ServiceTask_ReleaseBalances" name="Release the collected balances">
       <bpmn:documentation>NFR14. The worker removes the mark of this run from each balance that Collect took. The next run can then collect them again.</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="release-settlement-balances" retries="3" />
+        <zeebe:taskDefinition type="g5-release-settlement-balances" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_RunApproved_No</bpmn:incoming>
       <bpmn:outgoing>Flow_Release_Stopped</bpmn:outgoing>
@@ -181,7 +181,7 @@
       <bpmn:sendTask id="SendTask_RequestBankDetails" name="Ask the producer for bank details">
         <bpmn:documentation>O09. The worker asks the producer for the account to pay into. The request carries the reference settlementRunId:producerId, which the reply (O10) uses.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="request-bank-details" retries="3" />
+          <zeebe:taskDefinition type="g5-request-bank-details" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_Action_Hold</bpmn:incoming>
         <bpmn:outgoing>Flow_Request_WaitDetails</bpmn:outgoing>
@@ -208,7 +208,7 @@
       <bpmn:serviceTask id="ServiceTask_SaveBankDetails" name="Save the bank details">
         <bpmn:documentation>The worker stores the producer's account details for this run and later runs. The payout then continues.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="save-bank-details" retries="3" />
+          <zeebe:taskDefinition type="g5-save-bank-details" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_WaitDetails_Save</bpmn:incoming>
         <bpmn:outgoing>Flow_Save_JoinPay</bpmn:outgoing>
@@ -231,7 +231,7 @@
       <bpmn:sendTask id="SendTask_SendPayout" name="Send the payout">
         <bpmn:documentation>O11. The worker asks the sandbox or mock payment service (NFR02) to pay settlement.netAmount to the producer. The idempotency key is settlementRunId, producerId and payoutAttempt. A job retry of the worker sends the same key, so the service cannot pay twice. A retry after a confirmed failure has a new attempt number, so the service makes a new payout (NFR14). It returns payoutRequestId.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="send-payout" retries="3" />
+          <zeebe:taskDefinition type="g5-send-payout" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_JoinRetry_Send</bpmn:incoming>
         <bpmn:outgoing>Flow_Send_WaitResult</bpmn:outgoing>
@@ -261,7 +261,7 @@
       <bpmn:serviceTask id="ServiceTask_CheckPayoutStatus" name="Check the payout status">
         <bpmn:documentation>NFR14. The worker asks the payment service for the status of payoutRequestId. It sets payoutStatus to CONFIRMED, FAILED or PENDING, with payoutReference or failureReason. If the service has no record of the request, the status is FAILED.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="check-payout-status" retries="3" />
+          <zeebe:taskDefinition type="g5-check-payout-status" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_JoinCheck_Check</bpmn:incoming>
         <bpmn:outgoing>Flow_Check_StillPending</bpmn:outgoing>
@@ -295,7 +295,7 @@
       <bpmn:serviceTask id="ServiceTask_RecordPayoutAttempt" name="Record the payout attempt">
         <bpmn:documentation>NFR08, NFR14. The worker writes the attempt to DS3 at once: settlementRunId, producerId, payoutAttempt, payoutRequestId, payoutStatus, payoutReference, failureReason and the time. Thus each failed attempt and each retry has a record, also if the run stops later.</bpmn:documentation>
         <bpmn:extensionElements>
-          <zeebe:taskDefinition type="record-payout-attempt" retries="3" />
+          <zeebe:taskDefinition type="g5-record-payout-attempt" retries="3" />
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_JoinResult_Record</bpmn:incoming>
         <bpmn:outgoing>Flow_Record_Confirmed</bpmn:outgoing>
@@ -370,7 +370,7 @@
     <bpmn:serviceTask id="ServiceTask_RecordSettlementRun" name="Record the settlement run">
       <bpmn:documentation>NFR08, FR16. The worker writes the summary of the run to DS3 from settlementResults: for each producer the outcome (PAID, CARRIED or HELD), the amount and the payout reference. It removes the mark of this run from each carried or held balance, so that the next run collects it (NFR14). The producers use this trail for their tax reports (E06).</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="record-settlement-run" retries="3" />
+        <zeebe:taskDefinition type="g5-record-settlement-run" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Settle_Record</bpmn:incoming>
       <bpmn:outgoing>Flow_Record_Statements</bpmn:outgoing>
@@ -382,7 +382,7 @@
     <bpmn:sendTask id="SendTask_SendStatements" name="Send the weekly statements">
       <bpmn:documentation>M10, FR16. One statement for each entry of settlementResults, in parallel: every producer gets one, also when its balance is carried or held. The worker reads the recorded run in DS3. The statement lists the orders of the week, the 5% commission, the refunds, the amount paid, carried or held, and the payout reference. It is the audit trail that the producer uses for its tax report (E06, SD32).</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="send-settlement-statement" retries="3" />
+        <zeebe:taskDefinition type="g5-send-settlement-statement" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Record_Statements</bpmn:incoming>
       <bpmn:outgoing>Flow_Statements_Settled</bpmn:outgoing>
