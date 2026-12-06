@@ -2,6 +2,7 @@
 
     python worker.py order      FN1 process_order, and the hand-over g5-start-payment
     python worker.py payment    FN2 process_payment
+    python worker.py settlement P07 settle_producer_payments
 
 The module cluster is shared by all groups, and other groups use the same plain job type
 names. All our job types have the prefix g5-, so no other worker takes our jobs.
@@ -17,8 +18,12 @@ import handlers
 from connection import create_channel
 
 
+JOB_TYPES = {"order": handlers.FN1_JOB_TYPES, "payment": handlers.FN2_JOB_TYPES,
+             "settlement": handlers.P07_JOB_TYPES}
+
+
 def tasks_for(process: str) -> list:
-    types = handlers.FN1_JOB_TYPES if process == "order" else handlers.FN2_JOB_TYPES
+    types = JOB_TYPES[process]
     return [task for task in handlers.router.tasks if task.type in types]
 
 
@@ -36,7 +41,7 @@ async def main(process: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("process", choices=["payment", "order"])
+    parser.add_argument("process", choices=["payment", "order", "settlement"])
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("pyzeebe").setLevel(logging.WARNING)
     try:

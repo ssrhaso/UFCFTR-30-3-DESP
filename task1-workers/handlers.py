@@ -1,7 +1,8 @@
-"""Job workers for FN1 Process order (process_order) and FN2 Process payment (process_payment).
+"""Job workers for FN1 Process order (process_order), FN2 Process payment (process_payment)
+and P07 Settle producer payments (settle_producer_payments).
 
 The job types and the variable names come from task1-bpmn/operational/process-order.md
-(section 8) and process-payment.md (section 8).
+(section 8), process-payment.md (section 8) and settle-producer-payments.md (sections 6 and 8).
 
 Do not add "from __future__ import annotations" to this file: pyzeebe finds the Job
 parameter by its annotation object.
@@ -36,6 +37,9 @@ FN1_JOB_TYPES = {g5(t) for t in ("check-stock", "reserve-stock", "find-substitut
 FN2_JOB_TYPES = {g5(t) for t in ("submit-payment", "refund-payment", "confirm-order", "update-stock",
                                  "record-stock-discrepancy", "notify-producer", "record-failed-notification",
                                  "record-payment", "release-stock", "notify-customer", "cancel-order")}
+P07_JOB_TYPES = {g5(t) for t in ("collect-settlement-data", "release-settlement-balances", "request-bank-details",
+                                 "save-bank-details", "send-payout", "check-payout-status", "record-payout-attempt",
+                                 "record-settlement-run", "send-settlement-statement")}
 
 _client: ZeebeClient | None = None
 _background: set = set()
@@ -315,3 +319,158 @@ async def record_payment(job: Job) -> dict:
 async def cancel_order(job: Job) -> dict:
     info(job, f"order {job.variables.get('orderId')} cancelled, reason {job.variables.get('paymentStatus')}")
     return {"orderStatus": "CANCELLED"}
+
+
+# P07 Settle producer payments. the model has no error events: a failure fails the job, Zeebe retries it,
+# and after the last retry Operate shows an incident (settle-producer-payments.md, section 8)
+
+PAYOUT_RESULT_MESSAGE = "payout-result"
+BANK_DETAILS_MESSAGE = "bank-details-received"
+
+
+def settlement_failure(job: Job, service: str) -> None:
+    """Fail the job on every try. Unlike service_failure, never a BPMN error."""
+    left = job.retries - 1
+    info(job, f"{service} unavailable, " + (f"{left} retries left" if left > 0 else "no retries left, incident"))
+    raise RuntimeError(f"mock {service} unavailable")
+
+
+def _later(coroutine) -> None:
+    task = asyncio.create_task(coroutine)
+    _background.add(task)
+    task.add_done_callback(_background.discard)
+
+
+async def _publish_later(sender: str, name: str, correlation_key: str, variables: dict, message_id: str) -> None:
+    await asyncio.sleep(mock.PAYMENT_ANSWER_DELAY_SECONDS)
+    try:
+        # the message id rejects a second copy of the same answer while the first is buffered
+        await _client.publish_message(name, correlation_key=correlation_key, variables=variables,
+                                      time_to_live_in_milliseconds=mock.SETTLEMENT_MESSAGE_TTL_MS,
+                                      message_id=message_id)
+    except MessageAlreadyExistsError:
+        log.info("%-15s %s | %-26s %s", sender, correlation_key, "message", f"{name} already published")
+        return
+    except Exception as error:
+        # nobody awaits this task, so log the error here instead of losing it
+        log.error("%-15s %s | %-26s %s", sender, correlation_key, "message", f"{name} not published: {error!r}")
+        return
+    log.info("%-15s %s | %-26s %s", sender, correlation_key, "message", f"{name} published")
+
+
+@router.task(task_type=g5("collect-settlement-data"))
+async def collect_settlement_data(job: Job) -> dict:
+    run = mock.collect_settlement(job.process_instance_key)
+    settlements = [{"producerId": s["producerId"], "producerName": s["producerName"],
+                    "grossAmount": float(s["grossAmount"]), "commission": float(s["commission"]),
+                    "refunds": float(s["refunds"]), "carriedIn": float(s["carriedIn"]),
+                    "netAmount": float(s["netAmount"]), "bankDetailsOnFile": bool(s["bankDetailsOnFile"])}
+                   for s in run["producerSettlements"]]
+    info(job, f"{run['settlementRunId']} {run['periodStart']} to {run['periodEnd']}: {len(settlements)} producers, "
+              f"total {run['runTotal']}")
+    return {"settlementRunId": run["settlementRunId"], "periodStart": run["periodStart"],
+            "periodEnd": run["periodEnd"], "runTotal": float(run["runTotal"]), "producerSettlements": settlements}
+
+
+@router.task(task_type=g5("release-settlement-balances"))
+async def release_settlement_balances(job: Job) -> dict:
+    v = job.variables
+    released = mock.release_settlement(v["settlementRunId"], v.get("approvalNote"))
+    info(job, f"{v['settlementRunId']} stopped, {released} items released: {v.get('approvalNote')}")
+    return {}
+
+
+# the handlers below run inside the sub-process "Settle each producer". its input mappings declare
+# payoutAction, payoutAttempt, payoutRequestId, payoutStatus, payoutReference, failureReason, retryDecision and
+# reviewNote as local variables. a completed job's variable goes up to the nearest scope that has the name,
+# else to the process instance, where the parallel instances would overwrite each other. so these handlers
+# return only names from that list
+SUBPROCESS_VARIABLES = ("payoutAction", "payoutAttempt", "payoutRequestId", "payoutStatus", "payoutReference",
+                        "failureReason", "retryDecision", "reviewNote")
+
+
+@router.task(task_type=g5("request-bank-details"))
+async def request_bank_details(job: Job) -> dict:
+    v = job.variables
+    producer_id = v["settlement"]["producerId"]
+    reference = mock.request_bank_details(v["settlementRunId"], producer_id)
+    if mock.bank_details_reply():
+        # the reply carries only the reference, so no bank account number is a process variable (NFR01)
+        _later(_publish_later("producer", BANK_DETAILS_MESSAGE, reference, {},
+                              message_id=f"{BANK_DETAILS_MESSAGE}-{reference}"))
+        info(job, f"bank details requested from {producer_id}, reference {reference}, "
+                  f"reply in {mock.PAYMENT_ANSWER_DELAY_SECONDS:g}s")
+    else:
+        info(job, f"bank details requested from {producer_id}, reference {reference}, no reply will come")
+    return {}
+
+
+@router.task(task_type=g5("save-bank-details"))
+async def save_bank_details(job: Job) -> dict:
+    v = job.variables
+    producer_id = v["settlement"]["producerId"]
+    details = mock.save_bank_details(v["settlementRunId"], producer_id)
+    info(job, f"bank details of {producer_id} on file ({details})")
+    return {}
+
+
+@router.task(task_type=g5("send-payout"))
+async def send_payout(job: Job) -> dict:
+    v = job.variables
+    if mock.payout_service_down():
+        settlement_failure(job, "payout service")
+    settlement, attempt = v["settlement"], int(v.get("payoutAttempt") or 1)
+    payout, new = mock.send_payout(v["settlementRunId"], settlement["producerId"], attempt, settlement["netAmount"])
+    request_id = payout["payoutRequestId"]
+    if payout["answers"] and not payout["scheduled"]:
+        # the service answers later, like a webhook. a job retry with the same key schedules nothing new
+        payout["scheduled"] = True
+        _later(_publish_later("payout service", PAYOUT_RESULT_MESSAGE, request_id, mock.payout_message(payout),
+                              message_id=f"{PAYOUT_RESULT_MESSAGE}-{request_id}"))
+    info(job, f"{float(mock.money(settlement['netAmount'])):.2f} GBP to {settlement['producerId']}, attempt {attempt}, "
+              f"{request_id} {'sent' if new else 'already sent'}: {payout['result']}")
+    return {"payoutRequestId": request_id}
+
+
+@router.task(task_type=g5("check-payout-status"))
+async def check_payout_status(job: Job) -> dict:
+    request_id = job.variables.get("payoutRequestId")
+    status = mock.check_payout(request_id)
+    info(job, f"{request_id}: {status['payoutStatus']} {status['payoutReference'] or status['failureReason'] or ''}")
+    return status
+
+
+@router.task(task_type=g5("record-payout-attempt"))
+async def record_payout_attempt(job: Job) -> dict:
+    v = job.variables
+    attempt = {"settlementRunId": v["settlementRunId"], "producerId": v["settlement"]["producerId"],
+               "payoutAttempt": v.get("payoutAttempt"), "payoutRequestId": v.get("payoutRequestId"),
+               "payoutStatus": v.get("payoutStatus"), "payoutReference": v.get("payoutReference"),
+               "failureReason": v.get("failureReason")}
+    mock.record_payout_attempt(attempt)
+    info(job, f"attempt {attempt['payoutAttempt']} of {attempt['producerId']} recorded: {attempt['payoutStatus']}")
+    return {}
+
+
+# after the sub-process
+
+@router.task(task_type=g5("record-settlement-run"))
+async def record_settlement_run(job: Job) -> dict:
+    v = job.variables
+    results = v.get("settlementResults") or []
+    mock.record_settlement_run(v["settlementRunId"], results)
+    outcomes = OrderedDict((outcome, 0) for outcome in ("PAID", "CARRIED", "HELD"))
+    for result in results:
+        outcomes[result.get("outcome")] = outcomes.get(result.get("outcome"), 0) + 1
+    info(job, f"{v['settlementRunId']} recorded: " + ", ".join(f"{n} {o}" for o, n in outcomes.items()))
+    return {}
+
+
+@router.task(task_type=g5("send-settlement-statement"))
+async def send_settlement_statement(job: Job) -> dict:
+    v = job.variables
+    result = v["result"]
+    statement = mock.send_statement(v["settlementRunId"], result)
+    info(job, f"statement to {result['producerId']}: {statement['outcome']} {statement['netAmount']} "
+              f"{statement['payoutReference'] or ''}")
+    return {}
