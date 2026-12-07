@@ -3,7 +3,7 @@
   "testCases": [
     {
       "name": "P1 Main path: the payment succeeds",
-      "description": "Sandbox card succeeds. Service tasks completed by hand in Test mode until the 6.3 workers exist.",
+      "description": "Sandbox card succeeds. Service tasks completed by hand in Test mode, as this run was made before the 6.3 workers existed.",
       "instructions": [
         {
           "type": "CREATE_PROCESS_INSTANCE",
@@ -234,7 +234,7 @@
     },
     {
       "name": "P2 Decline, retry, then success",
-      "description": "Sandbox card declined once. The customer chooses \"Try again\" (the form shows 1 of 3), then the payment succeeds. Checks the decline counter, the retry loop and the confirmation path. Service tasks completed by hand in Test mode until the 6.3 workers exist.",
+      "description": "Sandbox card declined once. The customer chooses \"Try again\" (the form shows 1 of 3), then the payment succeeds. Checks the decline counter, the retry loop and the confirmation path. Service tasks completed by hand in Test mode, as this run was made before the 6.3 workers existed.",
       "instructions": [
         {
           "type": "CREATE_PROCESS_INSTANCE",

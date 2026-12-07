@@ -177,3 +177,20 @@ United Nations (no date) *Goal 12: Ensure sustainable consumption and production
 UWE Bristol (2026a) *Bristol Regional Food Network: digital marketplace* [Case study]. UFCFTR-30-3 Distributed and Enterprise Software Development. Unpublished. Copy in [case_study/Case Study - v2.pdf](../../case_study/Case%20Study%20-%20v2.pdf).
 
 W3C (2024) *Web Content Accessibility Guidelines (WCAG) 2.2*. W3C Recommendation, 12 December 2024. Available at: https://www.w3.org/TR/WCAG22/ (Accessed: 27 November 2026).
+
+## Checks (12.3)
+
+Royden checked LP01 to LP06 against `main` on 7 December 2026, after #186, #188, #190 and #192 were merged. Hasaan checks LP07 to LP11.
+
+| Check | Result |
+|---|---|
+| Each model element named in LP01 to LP06 exists with that name: "Give payment details", "Choose to retry or cancel", "Refund payment", "Tell the customer", "Order confirmed", "Reservation expired", "Record payment for settlement", "Stock hold expired", "Record the payout attempt" and "Record the settlement run" | Match |
+| The code named in LP01 to LP06 exists in `task1-workers/`: the job types `g5-notify-customer`, `g5-submit-payment`, `g5-record-payment` and `g5-refund-payment`, the list `payment_attempts`, `PREFIX`, and `HOLD_MINUTES`, `REMINDER_MINUTES_BEFORE` and `CUSTOMER_ID` in `.env.example` | Match |
+| No Form and no FN2 variable holds card data, a name or an address | Match |
+| The payment service is a mock: `payment-details` offers four sandbox options, and `mock_services.py` answers as the sandbox would | Match |
+| The audit records exist: `g5-record-payment` stores `paymentReference` and `paymentSplit`, and `payment_attempts` records each attempt | Match. The list is kept only in memory, which is the gap LP04 describes |
+| The runs cited in LP03, LP05 and LP06 are in `test-runs.md` | Match |
+| The worker runs have an Operate screenshot, as `test-runs.md` and #175 require | Still open (LP06) |
+| The FN2 Test mode cases P1 and P2 describe how they ran | Fixed: they said "until the 6.3 workers exist" |
+| The sources of LP01 to LP06 are in the reference list, in Cite Them Right Harvard form, with an access date | Match |
+| Points created by the final models and code | None new. The P07 workers of #192 also keep their records in memory, which LP04 already covers |
