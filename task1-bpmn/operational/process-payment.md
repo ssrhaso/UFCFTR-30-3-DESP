@@ -10,7 +10,7 @@
 
 | File | Content |
 |---|---|
-| `process-payment.bpmn` | The operational BPMN model and the executable Camunda 8.6 process. Process ID `process_payment` |
+| `process-payment.bpmn` | The operational BPMN model and the executable Camunda 8.9 process. Process ID `process_payment` |
 | `process-payment.png` | Export of the model, rendered with bpmn-js (the renderer of the Camunda Modeler) |
 | `payment-details.form` | Camunda Form of the user task "Give payment details" |
 | `retry-or-cancel.form` | Camunda Form of the user task "Choose to retry or cancel" |
@@ -199,7 +199,7 @@ The documentation field of each element gives the same IDs (NFR09). The rows U7 
 | `bpmnlint:recommended` and `camunda-compat/camunda-cloud-8-6`, with the Zeebe schema loaded, as in the Web Modeler | 0 warnings. 1 report: `no-implicit-end` on the boundary event "Refund". This is a limit of the rule: it looks for the association only at the top level of the process, but the association is correctly inside "Take payment" |
 | Import with bpmn-js 17.11 | No import warnings |
 | Both forms with form-js 1.10 (schema version 16, Camunda 8.6) | Both render with no errors |
-| Deployment to the Camunda 8 cluster | Deployed with both forms to UWE Frenchay 2026 (dev, Camunda 8.9) on 20 Nov 2026 (6.1). Runs P1 to P8 in the Test mode of the Web Modeler, with the service tasks and the messages completed by hand until the workers exist: see [test-runs.md](../../task1-workers/test-runs.md) |
+| Deployment to the Camunda 8 cluster | Deployed with both forms to UWE Frenchay 2026 (dev, Camunda 8.9) on 20 Nov 2026 (6.1). Runs P1 to P8 in the Test mode of the Web Modeler, with the service tasks and the messages completed by hand, before the workers existed. The later runs with the job workers are in [test-runs.md](../../task1-workers/test-runs.md) |
 
 ## 13. How to run it in Camunda
 
