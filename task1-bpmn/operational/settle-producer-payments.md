@@ -72,7 +72,7 @@ The scope is the P07 row of [processes.md](../../requirements/strategic/processe
 |---|---|
 | The weekly settlement date (FR16, CS p. 2) | Timer start event "Every Monday at 06:00" |
 | A run by hand, and the call from the strategic model | None start event "Settlement run requested" |
-| The amount of each producer less the 5% commission (FR14, R09) | "Collect the week's payments" (`collect-settlement-data`) |
+| The amount of each producer less the 5% commission (FR14, R09) | "Collect the week's payments" (`g5-collect-settlement-data`) |
 | The refunds of the week (R19) | "Collect the week's payments" subtracts them |
 | A small or negative balance is not paid | "Decide the payout" (DMN, CARRY_OVER), end event "Balance carried to next week" |
 | A producer without bank details | "Ask the producer for bank details" (O09), "Wait for the bank details" (O10), "Save the bank details" |
@@ -105,26 +105,26 @@ Each path in the sub-process ends at a named end event. Each producer gets a sta
 
 | Variable | Type | Set by | Read by |
 |---|---|---|---|
-| `settlementRunId` | String, for example `SR-2026-W46` | `collect-settlement-data` | All workers, the three forms, the correlation key of `bank-details-received` |
-| `periodStart`, `periodEnd` | String, ISO 8601 date | `collect-settlement-data` | The forms, the statements |
-| `runTotal` | Number (GBP) | `collect-settlement-data` | "Run total over £10,000?", form `approve-settlement-run` |
-| `producerSettlements` | List of contexts: `producerId`, `producerName`, `grossAmount`, `commission`, `refunds`, `carriedIn`, `netAmount`, `bankDetailsOnFile` | `collect-settlement-data` | The input collection of "Settle each producer", forms `approve-settlement-run` and `chase-open-payouts` |
+| `settlementRunId` | String, for example `SR-2026-W46` | `g5-collect-settlement-data` | All workers, the three forms, the correlation key of `bank-details-received` |
+| `periodStart`, `periodEnd` | String, ISO 8601 date | `g5-collect-settlement-data` | The forms, the statements |
+| `runTotal` | Number (GBP) | `g5-collect-settlement-data` | "Run total over £10,000?", form `approve-settlement-run` |
+| `producerSettlements` | List of contexts: `producerId`, `producerName`, `grossAmount`, `commission`, `refunds`, `carriedIn`, `netAmount`, `bankDetailsOnFile` | `g5-collect-settlement-data` | The input collection of "Settle each producer", forms `approve-settlement-run` and `chase-open-payouts` |
 | `runDecision` | String: `APPROVE` or `STOP` | Form `approve-settlement-run` | "Run approved?" |
-| `approvalNote` | String | Form `approve-settlement-run` (only to stop) | `release-settlement-balances` |
+| `approvalNote` | String | Form `approve-settlement-run` (only to stop) | `g5-release-settlement-balances` |
 | `settlement` | Context: one entry of `producerSettlements`. Local to each instance | "Settle each producer" (input element) | The DMN table, the workers, form `review-failed-payout` |
 | `payoutAction` | String: `PAY`, `HOLD` or `CARRY_OVER`. Local | DMN `payout-decision` | "Payout action?" |
-| `payoutAttempt` | Number. Local (starts at 1) | The input mapping of the sub-process, the output mapping of "Review the failed payout" | `send-payout` (idempotency key), `record-payout-attempt`, form `review-failed-payout` |
-| `payoutRequestId` | String. Local | `send-payout` | The correlation key of `payout-result`, `check-payout-status` |
-| `payoutStatus` | String: `CONFIRMED`, `FAILED` or `PENDING`. Local | The message `payout-result`, `check-payout-status` | "Payout still pending?", "Payout confirmed?", `record-payout-attempt` |
-| `payoutReference`, `failureReason` | String. Local | The message `payout-result`, `check-payout-status` | `record-payout-attempt`, form `review-failed-payout` |
+| `payoutAttempt` | Number. Local (starts at 1) | The input mapping of the sub-process, the output mapping of "Review the failed payout" | `g5-send-payout` (idempotency key), `g5-record-payout-attempt`, form `review-failed-payout` |
+| `payoutRequestId` | String. Local | `g5-send-payout` | The correlation key of `payout-result`, `g5-check-payout-status` |
+| `payoutStatus` | String: `CONFIRMED`, `FAILED` or `PENDING`. Local | The message `payout-result`, `g5-check-payout-status` | "Payout still pending?", "Payout confirmed?", `g5-record-payout-attempt` |
+| `payoutReference`, `failureReason` | String. Local | The message `payout-result`, `g5-check-payout-status` | `g5-record-payout-attempt`, form `review-failed-payout` |
 | `retryDecision`, `reviewNote` | String (`RETRY` or `HOLD`), string. Local | Form `review-failed-payout`, through output mappings | "Try the payout again?", `settlementResults` |
-| `settlementResults` | List of contexts: the producer, the amount, the payout variables and `outcome` (`PAID`, `CARRIED` or `HELD`) | "Settle each producer" (output collection) | `record-settlement-run`, the input collection of "Send the weekly statements" |
-| `result` | Context: one entry of `settlementResults`. Local to each statement | "Send the weekly statements" (input element) | `send-settlement-statement` |
+| `settlementResults` | List of contexts: the producer, the amount, the payout variables and `outcome` (`PAID`, `CARRIED` or `HELD`) | "Settle each producer" (output collection) | `g5-record-settlement-run`, the input collection of "Send the weekly statements" |
+| `result` | Context: one entry of `settlementResults`. Local to each statement | "Send the weekly statements" (input element) | `g5-send-settlement-statement` |
 | `chaseNote` | String | Form `chase-open-payouts` | The audit trail |
 
 The output element of "Settle each producer" calculates `outcome` with FEEL: `PAID` when `payoutStatus` is `CONFIRMED`, `HELD` when `payoutAction` is `PAY` or `HOLD`, and `CARRIED` in all other cases. The input mappings of the sub-process make the payout variables local, so the parallel instances do not overwrite each other.
 
-**Example of the output of `collect-settlement-data`.** The run total is over £10,000, so it shows the approval. The three producers take the three paths: PR-01 is paid, PR-02 waits for bank details, and PR-03 is carried over.
+**Example of the output of `g5-collect-settlement-data`.** The run total is over £10,000, so it shows the approval. The three producers take the three paths: PR-01 is paid, PR-02 waits for bank details, and PR-03 is carried over.
 
 ```json
 {
@@ -165,19 +165,31 @@ A missing amount matches no rule. The default flow of "Payout action?" then carr
 
 Each service and send task has 3 job retries. No worker throws a BPMN error: a failure after the retries raises an incident.
 
+All groups of the module share one cluster, and other groups use the same plain job type names. Each job type of P07 has the prefix `g5-`, so that no worker of another group takes its jobs.
+
 | Job type | Task | Rule |
 |---|---|---|
-| `collect-settlement-data` | Collect the week's payments | Read the payments of the week from DS3, subtract the refunds (R19) and add the balances that earlier runs carried or held. Mark each balance with `settlementRunId`, and skip each balance with the mark of an open run (NFR14). Return the variables of section 6 |
-| `release-settlement-balances` | Release the collected balances | Remove the mark of this run from each balance |
-| `request-bank-details` | Ask the producer for bank details | Send O09 with the reference `settlementRunId:producerId` |
-| `save-bank-details` | Save the bank details | Store the account details for this run and later runs |
-| `send-payout` | Send the payout | Send `settlement.netAmount` to the sandbox or mock (NFR02). The idempotency key is `settlementRunId`, `producerId` and `payoutAttempt`. Return `payoutRequestId` |
-| `check-payout-status` | Check the payout status | Ask the service for the status of `payoutRequestId`. Return `payoutStatus` (`CONFIRMED`, `FAILED` or `PENDING`) with `payoutReference` or `failureReason`. An unknown request is `FAILED` |
-| `record-payout-attempt` | Record the payout attempt | Write the attempt and its result to DS3 with the time (NFR08) |
-| `record-settlement-run` | Record the settlement run | Write the summary of the run from `settlementResults`. Remove the mark of this run from each carried or held balance |
-| `send-settlement-statement` | Send the weekly statements | One statement for each `result`: the orders, the commission, the refunds, the amount paid, carried or held, and the payout reference (M10) |
+| `g5-collect-settlement-data` | Collect the week's payments | Read the payments of the week from DS3, subtract the refunds (R19) and add the balances that earlier runs carried or held. Mark each balance with `settlementRunId`, and skip each balance with the mark of an open run (NFR14). Return the variables of section 6 |
+| `g5-release-settlement-balances` | Release the collected balances | Remove the mark of this run from each balance |
+| `g5-request-bank-details` | Ask the producer for bank details | Send O09 with the reference `settlementRunId:producerId` |
+| `g5-save-bank-details` | Save the bank details | Store the account details for this run and later runs |
+| `g5-send-payout` | Send the payout | Send `settlement.netAmount` to the sandbox or mock (NFR02). The idempotency key is `settlementRunId`, `producerId` and `payoutAttempt`. Return `payoutRequestId` |
+| `g5-check-payout-status` | Check the payout status | Ask the service for the status of `payoutRequestId`. Return `payoutStatus` (`CONFIRMED`, `FAILED` or `PENDING`) with `payoutReference` or `failureReason`. An unknown request is `FAILED` |
+| `g5-record-payout-attempt` | Record the payout attempt | Write the attempt and its result to DS3 with the time (NFR08) |
+| `g5-record-settlement-run` | Record the settlement run | Write the summary of the run from `settlementResults`. Remove the mark of this run from each carried or held balance |
+| `g5-send-settlement-statement` | Send the weekly statements | One statement for each `result`: the orders, the commission, the refunds, the amount paid, carried or held, and the payout reference (M10) |
 
 The sandbox webhook or the mock publishes `payout-result`. The marketplace publishes `bank-details-received` when the producer replies.
+
+**The mock of the 6.1 workers** ([mock_services.py](../../task1-workers/mock_services.py)). The week has two FN2 payments, ORD-W1 and ORD-W2, and one refund. The amounts follow the FN2 rule: 95% of each subtotal, rounded half up.
+
+| Producer | Mock records | Net amount | Path |
+|---|---|---|---|
+| PR-01 Valley Farm | 30.00 (ORD-W1) and 12.40 (ORD-W2), a refund of 2.00, bank details on file | 38.28 | PAY |
+| PR-02 Harbourside Bakery | 18.60 (ORD-W1), no bank details | 17.67 | HOLD. The mock producer replies after 3 seconds, then PAY |
+| PR-03 Mill Lane Bakery | 3.90 (ORD-W2), bank details on file | 3.71 | CARRY_OVER |
+
+The run total is 59.66, so the run needs no approval. Environment variables of the workers change the mock: `MOCK_SETTLEMENT_LARGE_RUN=1` adds an order that takes the run total over £10,000. `MOCK_PAYOUT_RESULT` is `confirmed` (the default), `failed`, `failed_once` (attempt 1 fails, a retry is confirmed), `no_answer` (no message, the status check then says confirmed) or `pending` (no message, the first status check says pending). `MOCK_PAYOUT_SERVICE_DOWN=1` fails "Send the payout" on every retry, so Operate shows an incident. `MOCK_BANK_DETAILS_REPLY=none` sends no reply, so the 3-day timer holds the payout. `no_answer` and `pending` reach "Check the payout status" only after the 1-hour timer of the model (`pending` needs a second hour), and the same worker process must stay up for that time. The mock adds the process instance key to `settlementRunId` (for example `SR-2026-W48-2251799813685249`), so that each run has its own message keys and payout idempotency keys. The mock keeps its records in memory, so a new start of the worker gives the same week again.
 
 ## 9. Draft rules DR1 to DR7
 
@@ -192,6 +204,8 @@ These values are proposals of the initial draft, like S1 to S4 were for FN2. The
 | DR5 | The process waits 1 hour for the payout result, then asks for the status every hour | Timers "No answer in 1 hour" and "Wait 1 hour" |
 | DR6 | A run should finish within 2 days. After that, the finance manager chases the open payouts | Timer "Payouts still open after 2 days" |
 | DR7 | The payment service E01 also pays the producers. This answers Q2 of [actors.md](../../requirements/strategic/actors.md) for now | Collapsed pool "Payment service", messages O11 and O12 |
+
+Open point for the group: the run total is the sum of all net amounts, as in the example of section 6, including the carried and negative ones. A negative net amount can thus keep a run under £10,000 that pays more than that. Whether the total should sum only the amounts to be paid is an open question for the group (DR2).
 
 ## 10. Design decisions
 
@@ -243,8 +257,8 @@ The documentation field of each element gives the same IDs (NFR09). Section 3.1 
 
 1. After the merge into `main`, merge `main` into `camunda-sync`. Then sync the Camunda project.
 2. Open `settle-producer-payments.bpmn` in the Web Modeler. Make sure that the problems panel shows no errors.
-3. Deploy the diagram with `payout-decision.dmn` and the three forms.
-4. Start an instance at "Settlement run requested".
-5. The 6.1 worker `collect-settlement-data` returns the variables of section 6. Until the workers exist, complete each job through the Zeebe REST API with the example variables.
-6. Approve the run in Tasklist as a member of `finance-manager`.
-7. Follow the instance in Operate. PR-01 is paid, PR-02 waits for its bank details, and PR-03 is carried over.
+3. Deploy the diagram with `payout-decision.dmn` and the three forms. In `task1-workers`, `python deploy.py settlement --dir ../task1-bpmn/operational` deploys the five files together.
+4. Start the 6.1 workers in `task1-workers`: `python worker.py settlement`. Keep the terminal open.
+5. Start an instance at "Settlement run requested": `python start.py settlement` in a second terminal. The worker `g5-collect-settlement-data` returns the variable names of section 6, with the values of section 8.
+6. If the run total is over £10,000 (`MOCK_SETTLEMENT_LARGE_RUN=1`), approve the run in Tasklist as a member of `finance-manager`.
+7. Follow the instance in Operate. PR-01 is paid, PR-02 is paid after its bank details arrive, and PR-03 is carried over.
