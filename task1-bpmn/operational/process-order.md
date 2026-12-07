@@ -2,7 +2,7 @@
 
 **Task:** 5.2 ([#146](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/146)), part of 5.1 ([#144](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/144))
 **Model:** Ishaq Modassir Mushtaq and Shamy ([#165](https://github.com/ssrhaso/UFCFTR-30-3-DESP/pull/165)). **PNG export, forms and this document:** Hasaan Ahmad
-**Status:** for review. The job workers of 6.1 are in [task1-workers](../../task1-workers/README.md). Runs E1 to E4 and H5 passed on version 14, the model in this file, with these workers. Runs O1 to O9 passed earlier on version 8, before the `g5-` prefix: see [test-runs.md](../../task1-workers/test-runs.md).
+**Status:** Task 1 submission version. The job workers of 6.1 are in [task1-workers](../../task1-workers/README.md). Runs E1 to E4 and H5 passed on version 14, the model in this file, with these workers. Runs O1 to O9 passed earlier on version 8, before the `g5-` prefix: see [test-runs.md](../../task1-workers/test-runs.md).
 
 ![FN1 Process order: operational BPMN model](process-order.png)
 

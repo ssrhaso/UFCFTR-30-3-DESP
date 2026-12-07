@@ -2,7 +2,7 @@
 
 **Authors:** the group chose the two functionalities at stand-up 2 (Mon 19 Oct 2026). Hasaan Ahmad recorded the choice and wrote this draft. Ishaq Modassir Mushtaq, Royden Dias and Shamy reviewed it in [#115](https://github.com/ssrhaso/UFCFTR-30-3-DESP/pull/115). Royden Dias revised the draft after the review.
 **Task:** [#86](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/86), Criterion 2: analysis and planning
-**Status:** draft for review. The module team has not agreed the choice yet (section 6).
+**Status:** Task 1 submission version. Section 6 records the decision of the group and the questions for the module team.
 
 ## 1. Purpose and scope
 

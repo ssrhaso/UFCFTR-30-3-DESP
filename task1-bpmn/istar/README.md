@@ -2,7 +2,7 @@
 
 **Task:** 4.5 ([#152](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/152)), part d of 4.1 ([#142](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/142))
 **Lead:** Hasaan Ahmad. **Reviewer:** Shamy.
-**Status:** draft for review.
+**Status:** Task 1 submission version.
 
 This folder holds the i* Strategic Dependency (SD) model and the Strategic Rationale (SR) model of the marketplace. This README records the tool, the notation, the rules for the files and the mapping between the i* models and the BPMN models. Section 10 records the customer part (4.2). [model-content.md](model-content.md) lists every element, with its ID and its source.
 
@@ -260,7 +260,7 @@ The tutor has not answered Q1 (delivery) and Q3 (notification and postcode servi
 
 **Task:** 4.2 ([#149](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/149)), part a of 4.1 ([#142](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/142))
 **Lead:** Shamy. **Reviewer:** Ishaq.
-**Status:** draft for review.
+**Status:** done. #149 is closed.
 
 This section records the customer part of both models: the decision on the customer actors, the needs, the tasks, the dependencies and the tensions. [model-content.md](model-content.md) gives the ID and the source of each element (sections 4 and 5.1). In piStar, each customer element also has the properties `ID` and `Source` (decision D3).
 

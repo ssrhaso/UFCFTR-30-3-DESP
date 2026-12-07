@@ -2,7 +2,7 @@
 
 **Authors:** Royden Dias (LP01 to LP06), Hasaan Ahmad (LP07 to LP11)
 
-**Status:** Draft.
+**Status:** Task 1 submission version.
 
 This file evaluates each point of [lesp-points.md](lesp-points.md) (issue #182). Each entry gives the issue, its links to the requirements, the models and the code, the effect on the design, a critical view and the sources.
 

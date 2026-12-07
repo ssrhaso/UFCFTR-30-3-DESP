@@ -1,7 +1,7 @@
 # Plan to integrate Task 1 into the Task 2 system
 
 **Author:** Ishaq Modassir Mushtaq
-**Status:** draft for review. Each **Proposal** is a design choice of this plan that the group confirms or changes. Section 7 lists the questions for the module team.
+**Status:** Task 1 submission version. Each **Proposal** is a design choice of this plan that the group confirms or changes in Task 2. Section 7 lists the questions for the module team.
 
 ## 1. Purpose and scope
 

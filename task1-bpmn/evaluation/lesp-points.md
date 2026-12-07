@@ -2,7 +2,7 @@
 
 **Authors:** Royden Dias, Hasaan Ahmad
 
-**Status:** Initial Draft.
+**Status:** Task 1 submission version.
 
 This table lists the legal, ethical, social and professional (LESP) points of the system (issue #181). Each row links a point to the actors, the requirements, the i* models, the BPMN models and the code, and names its source. The critical evaluation of each point follows in 12.2.
 
