@@ -10,7 +10,7 @@ Each run records the path, the input, the result, the process instance key and a
 
 ### Method
 
-The runs used version 8 of `process_order`, deployed on 27 Nov 2026 with `python deploy.py --ref origin/6.1` to the module cluster (UWE Frenchay 2026, dev). Version 8 has the fixes of 5.3 ([#172](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/172)): the review form shows the delivery or collection and the earliest date of each producer, and the "Add items" loop is removed.
+The runs used version 8 of `process_order`, deployed on 27 Nov 2026 with `python deploy.py --ref origin/6.1` to the module cluster (UWE Frenchay 2026, dev). Version 8 has the fixes of 5.3 ([#172](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/172)): the review form shows the delivery or collection and the earliest date of each producer, and the "Add items" loop is removed. In version 8 the job types had no prefix. Since version 14 they carry the group prefix `g5-` (see the runs with scenarios.py below).
 
 In each run:
 
@@ -50,7 +50,7 @@ An earlier run of the main path on version 7 (2251799869555424) found that the r
 
 ### Known issues
 
-- **Other workers on the cluster.** The job types (for example `check-stock`) are shared by every worker on the module cluster. A worker of another group, or another version of this code, can complete the jobs of this process. Before a test run or the demonstration, make sure that only the workers of this repository run, or give the job types a unique prefix.
+- **Other workers on the cluster.** In these runs the job types had no prefix (for example `check-stock`), so a worker of another group could complete the jobs of this process. The job types now carry the group prefix `g5-` (FN2 since `2033ddc`, FN1 since version 14). Another version of this code can still complete the jobs, so before a test run or the demonstration, make sure that only the workers of this repository run.
 - **Empty basket after an amendment.** See the checks above.
 - **Part quantities.** When fewer items are in stock than requested, the whole line is removed. The customer cannot take the part that is in stock.
 

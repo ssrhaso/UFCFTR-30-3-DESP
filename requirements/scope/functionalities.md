@@ -16,7 +16,7 @@ This document has three parts:
 2. **Scope:** the choice of two, the reasons, and the scope of each (sections 3 to 5).
 3. **Agree:** the record of the agreement with the module team (section 6).
 
-The document uses the IDs of [actors.md](../strategic/actors.md) (A01 to A07, E01 to E06) and [processes.md](../strategic/processes.md) (F01 to F05, P01 to P11). The message IDs (M01 to M26, O01 to O04) and the relationship IDs (R01 to R17) come from [interactions.md](../strategic/interactions.md). That document is task 1.3, merged through [#102](https://github.com/ssrhaso/UFCFTR-30-3-DESP/pull/102). The chosen use case is Use Case 2 ([use-case.md](use-case.md)).
+The document uses the IDs of [actors.md](../strategic/actors.md) (A01 to A07, E01 to E06) and [processes.md](../strategic/processes.md) (F01 to F05, P01 to P12). The message IDs (M01 to M25, O01 to O12) and the relationship IDs (R01 to R19) come from [interactions.md](../strategic/interactions.md). That document is task 1.3, merged through [#102](https://github.com/ssrhaso/UFCFTR-30-3-DESP/pull/102). The chosen use case is Use Case 2 ([use-case.md](use-case.md)).
 
 Source keys: CS is the case study (UWE Bristol, 2026a), with the page number. UC1, UC2 and UC3 are the three use cases (UWE Bristol, 2026b). **Proposal** marks a design choice of this draft that the sources do not state. The reviewers confirm or change each proposal.
 
@@ -115,7 +115,7 @@ The group chose C1 and C2 at [stand-up 2](../../sprints/task1-sprint1/standups.m
 | Other ends | The customer cancels. The customer does not confirm within the time limit (proposal, W3) | The customer cancels after a decline (proposal). The payment service stays unavailable after the last retry, and the order is cancelled (proposal, S3) |
 | Data to the next step | To FN2: the order ID, the producer order elements, the amounts and the reservation | To P06: the producer order elements (M08, M09). To P07: the producer amounts and the commission (R09) |
 | In scope | The stock check, the amendment, the producers and their arrangements, the review and confirmation, the order and the split | The payment request, the decline and retry, the unavailable path, the producer amounts and the commission, the confirmation, the stock update and the notifications |
-| Out of scope | The browsing and the basket (P03). The surplus discounts (P10, R15) | The weekly settlement (P07). Refunds. Fulfilment (P06). Live payments |
+| Out of scope | The browsing and the basket (P03). The offer of surplus produce (P10): FN1 only applies its discount to the order total (R15) | The weekly settlement (P07). Refunds. Fulfilment (P06). Live payments |
 | Planned process ID | `process_order` | `process_payment` |
 | Planned files | `task1-bpmn/operational/process-order.bpmn` and `process-order.png` | `task1-bpmn/operational/process-payment.bpmn` and `process-payment.png` |
 | Task 2 service | Order service | Payment service |
@@ -128,8 +128,8 @@ The operational models decide the pools and the lanes in Sprint 2. **Proposal:**
 |---|---|---|---|
 | User interaction | The customer amends the order when an item is unavailable (O01, O02) | UC2 | User task with a Camunda Form |
 | User interaction | The customer reviews the order summary and confirms the purchase (M04; D2 in interactions.md) | UC2 | User task with a Camunda Form |
-| Automated processing | The system checks the stock of each item in the basket | UC2 | Service task, job type `check-stock` |
-| Automated processing | The system identifies the producers, creates the marketplace order and splits it into producer order elements | UC2 | Service tasks `identify-producers`, `create-order` and `split-order` |
+| Automated processing | The system checks the stock of each item in the basket | UC2 | Service task, job type `g5-check-stock` |
+| Automated processing | The system identifies the producers, creates the marketplace order and splits it into producer order elements | UC2 | Service tasks `g5-identify-producers`, `g5-create-order` and `g5-split-order` |
 | Business decisions | Is each item available in the requested quantity? | UC2 | Exclusive gateway with a FEEL condition |
 | Business decisions | Delivery or collection for each producer, with a date at least 48 hours after the order | UC2, CS p. 1 | FEEL expression in an output mapping, or a business rule task |
 | Service interaction | The stock service checks and reserves the stock | Proposal (W1) | Service task with a job worker. The service is a mock in Docker |
@@ -143,22 +143,22 @@ The operational models decide the pools and the lanes in Sprint 2. **Proposal:**
 
 | Point | Example | Source | Planned element |
 |---|---|---|---|
-| User interaction | The customer selects a simulated payment option or gives a sandbox payment reference. The form does not collect card numbers or card security codes | UC2 (the sandbox or simulated payment). Proposal (the form fields) | User task with a Camunda Form. Sprint 2 agrees the fields |
+| User interaction | The customer selects a simulated payment option. The form does not collect card numbers or card security codes | UC2 (the sandbox or simulated payment). Proposal (the form fields) | User task with a Camunda Form. Sprint 2 agrees the fields |
 | User interaction | After a decline, the customer chooses to retry or to cancel (O03, O04) | UC2 | User task with a Camunda Form |
-| Automated processing | The system submits the payment (M05) and reads the response (M06) | UC2 | Service task, job type `submit-payment` |
-| Automated processing | The system confirms the order, updates the stock and notifies each producer (M07, M08, M09, R07) | UC2 | Service tasks `confirm-order` and `update-stock`. A multi-instance service task `notify-producer`, with one instance for each producer order element |
+| Automated processing | The system submits the payment (M05) and reads the response (M06) | UC2 | Send task, job type `g5-submit-payment` |
+| Automated processing | The system confirms the order, updates the stock and notifies each producer (M07, M08, M09, R07) | UC2 | Service tasks `g5-confirm-order` and `g5-update-stock`. A multi-instance service task `g5-notify-producer`, with one instance for each producer order element |
 | Business decisions | The payment result: success, decline or service unavailable | UC2 | Exclusive gateway and error boundary events |
-| Business decisions | The amount for each producer and the 5% commission | UC2, CS p. 2 | FEEL expressions in output mappings |
+| Business decisions | The amount for each producer and the 5% commission | UC2, CS p. 2 | A FEEL script task, "Calculate producer amounts and commission" |
 | Business decisions | The retry limits, and the action when the last attempt fails | Proposal (S3) | Sprint 2 agrees the retry policy (S3). A modelled retry loop can use an exclusive gateway with a FEEL condition on a retry counter |
 | Service interaction | The payment service takes the payment: a sandbox (for example, Stripe test mode) or a mock service in Docker | UC2, CS p. 1 | Service task with a job worker |
 | Service interaction | The notification service sends the producer notifications | UC2 (Q3) | Service task |
 | Data processing | The order total, the producer amounts, the commission, the payment reference, the payment status and the retry count | UC2 | Process variables. The payment record supplies the weekly settlement (R09) |
 | Alternative or exception flows | The payment service is unavailable: the process follows an exception or retry path. **Proposal:** when the last attempt fails, the process cancels the order, releases the stock and tells the customer | UC2 (the exception or retry path). Proposal (the cancellation after the last attempt) | Sprint 2 agrees the retry and recovery design (S3). Exhausted job retries raise an incident. If the recovery uses an error boundary event, the worker must explicitly throw `PAYMENT_SERVICE_UNAVAILABLE`. A modelled retry loop can use a timer event |
 | Alternative or exception flows | The stock reservation expires during the payment or its retries. Or the payment succeeds after the reservation expires | Proposal (W3) | Sprint 2 agrees the expiry and recovery design (S1). The timer on the review task in FN1 does not cover this period |
-| Alternative or exception flows | The payment is declined: the customer is told and can retry (O03, O04) | UC2 | **Proposal:** the worker explicitly throws the BPMN error `PAYMENT_DECLINED`. An error boundary event catches it and starts the user task in which the customer chooses to retry or to cancel |
+| Alternative or exception flows | The payment is declined: the customer is told and can retry (O03, O04) | UC2 | The payment service answers with the message `payment-declined`. The message event "Payment declined" leads to the user task in which the customer chooses to retry or to cancel |
 | Alternative or exception flows | The customer cancels after a decline: the stock is released and the order is cancelled | Proposal | Exclusive gateway and an end event |
 
-**Constraint:** the payment form and the process variables must not hold card numbers or card security codes. This rule also applies to sandbox card details. Use a simulated payment choice or a sandbox payment reference instead. The process can keep the payment reference, the payment status and the order and accounting data above, but not the card details. Development and testing use no live payment system and no real financial data (CS p. 1). All financial transactions must obey the data protection and financial services regulations (CS p. 2).
+**Constraint:** the payment form and the process variables must not hold card numbers or card security codes. This rule also applies to sandbox card details. Use a simulated payment choice instead. The process can keep the payment reference, the payment status and the order and accounting data above, but not the card details. Development and testing use no live payment system and no real financial data (CS p. 1). All financial transactions must obey the data protection and financial services regulations (CS p. 2).
 
 ### 4.4 Naming rules
 
@@ -168,7 +168,7 @@ These rules apply to both operational models. Task 1.6 ([#84](https://github.com
 |---|---|---|
 | Process ID | Lower case, with underscores between the words, as in the Week 10 lab | `process_order` |
 | BPMN file | The process ID, with hyphens | `process-order.bpmn` |
-| Job type | A verb and a noun, lower case, with hyphens | `check-stock` |
+| Job type | The group prefix `g5-`, then a verb and a noun, lower case, with hyphens | `g5-check-stock` |
 | Error code | Upper case, with underscores | `PAYMENT_DECLINED` |
 | Process variable | camelCase, as in the Week 10 lab | `orderTotal` |
 

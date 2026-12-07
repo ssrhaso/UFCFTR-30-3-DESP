@@ -473,13 +473,13 @@
     },
     {
       "id": "56a42d16-3a1e-5885-89d7-5b59158f3af8",
-      "text": "Sandbox payment reference",
-      "type": "istar.Resource",
+      "text": "Give payment details",
+      "type": "istar.Task",
       "x": 916,
       "y": 588,
       "customProperties": {
         "ID": "SD09",
-        "Source": "B10, NFR03 (no card data)",
+        "Source": "O05, B10, NFR03 (no card data)",
         "OpenOME source": "sd-model-draft.ood"
       },
       "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
@@ -680,6 +680,32 @@
       },
       "source": "de005d64-cb25-52c4-8944-b85794f4a573",
       "target": "f2d99c8d-4ff8-57f9-a0c3-e4b3798a3ade"
+    },
+    {
+      "id": "7f45fc28-2dc9-4a32-aa31-37da94c85e3f",
+      "text": "Payment reference",
+      "type": "istar.Resource",
+      "x": 1092,
+      "y": 1196,
+      "customProperties": {
+        "ID": "SD43",
+        "Source": "M06, NFR01, NFR08"
+      },
+      "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
+      "target": "98718bae-0df1-50ce-9ef0-c403ed7fc0a0"
+    },
+    {
+      "id": "e9b503a0-ffe4-5bba-a58d-1bedba92cfae",
+      "text": "Retry or cancel after decline",
+      "type": "istar.Task",
+      "x": 670,
+      "y": 460,
+      "customProperties": {
+        "ID": "SD44",
+        "Source": "O03, O04, B11"
+      },
+      "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
+      "target": "de005d64-cb25-52c4-8944-b85794f4a573"
     }
   ],
   "links": [
@@ -1216,6 +1242,30 @@
       "type": "istar.DependencyLink",
       "source": "e77811c2-dd1a-5d36-81a2-b3e809bf5c2d",
       "target": "f2d99c8d-4ff8-57f9-a0c3-e4b3798a3ade"
+    },
+    {
+      "id": "5bbe2599-a2c2-4004-a1af-b06d366f0455",
+      "type": "istar.DependencyLink",
+      "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
+      "target": "7f45fc28-2dc9-4a32-aa31-37da94c85e3f"
+    },
+    {
+      "id": "40f26cbf-5a59-4df8-adf1-f12e578d0c3f",
+      "type": "istar.DependencyLink",
+      "source": "7f45fc28-2dc9-4a32-aa31-37da94c85e3f",
+      "target": "98718bae-0df1-50ce-9ef0-c403ed7fc0a0"
+    },
+    {
+      "id": "dd2adb1f-cdd4-50a9-8a3f-1d30082a8c15",
+      "type": "istar.DependencyLink",
+      "source": "c85cb79a-c95b-51ef-8756-a98fb9262baa",
+      "target": "e9b503a0-ffe4-5bba-a58d-1bedba92cfae"
+    },
+    {
+      "id": "e35d6fdb-546c-55dc-b583-b8f58db3d8d5",
+      "type": "istar.DependencyLink",
+      "source": "e9b503a0-ffe4-5bba-a58d-1bedba92cfae",
+      "target": "de005d64-cb25-52c4-8944-b85794f4a573"
     }
   ],
   "display": {
@@ -1357,7 +1407,7 @@
     "56a42d16-3a1e-5885-89d7-5b59158f3af8": {
       "width": 110,
       "height": 44,
-      "backgroundColor": "#D9CCF2"
+      "backgroundColor": "#B9DCFA"
     },
     "056c619f-f5da-5a26-be81-fdc529031ad6": {
       "width": 110,
@@ -1544,11 +1594,21 @@
       "width": 110,
       "height": 44,
       "backgroundColor": "#D9CCF2"
+    },
+    "7f45fc28-2dc9-4a32-aa31-37da94c85e3f": {
+      "backgroundColor": "#D9CCF2",
+      "width": 110,
+      "height": 44
+    },
+    "e9b503a0-ffe4-5bba-a58d-1bedba92cfae": {
+      "width": 110,
+      "height": 44,
+      "backgroundColor": "#B9DCFA"
     }
   },
   "tool": "pistar.2.1.0",
   "istar": "2.0",
-  "saveDate": "Mon, 16 Nov 2026 05:43:12 GMT",
+  "saveDate": "Sat, 05 Dec 2026 21:12:13 GMT",
   "diagram": {
     "width": 3076,
     "height": 1768,

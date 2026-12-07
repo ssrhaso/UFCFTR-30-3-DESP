@@ -10,7 +10,7 @@
 
 | File | Content |
 |---|---|
-| `process-payment.bpmn` | The operational BPMN model and the executable Camunda 8.6 process. Process ID `process_payment` |
+| `process-payment.bpmn` | The operational BPMN model and the executable Camunda 8.9 process. Process ID `process_payment` |
 | `process-payment.png` | Export of the model, rendered with bpmn-js (the renderer of the Camunda Modeler) |
 | `payment-details.form` | Camunda Form of the user task "Give payment details" |
 | `retry-or-cancel.form` | Camunda Form of the user task "Choose to retry or cancel" |
@@ -178,9 +178,9 @@ The strategic model shows only the happy path (decision D1 of the strategic READ
 
 | Element | i* element ([model-content.md](../istar/model-content.md)) | Strategic BPMN | Stories |
 |---|---|---|---|
-| Give payment details | CU10 Give sandbox payment reference, MP16 | Customer pool, through P05 Process payment | B10 |
+| Give payment details | CU10 Give payment details, MP16 | Customer pool, through P05 Process payment | B10 |
 | Send payment request, Payment result? | MP16 Submit payment, MP20 Record every payment attempt | P05, M05 and M06 with the Payment service | B10, B20 |
-| Payment declined, Decline limit reached?, Choose to retry or cancel, Retry? | MP21, MP22 Let customer retry or cancel, CU11 | None (happy path) | B11 |
+| Payment declined, Decline limit reached?, Choose to retry or cancel, Retry? | MP21, MP22 Let customer retry or cancel, CU11 through SD44 | None (happy path) | B11 |
 | Payment service unavailable, No answer in 5 minutes, Try again?, Wait before the next attempt | MP23, MP24 Retry, then cancel and release stock | None (happy path) | B12, B17 |
 | Refund payment, Handle reservation expiry | MP13 Reserve stock for a time limit, MP20 | None (happy path) | B08 |
 | Calculate producer amounts and commission | MP17, NW04 through SD19 | P05 in F03 Finance and settlements | B13 |
@@ -199,7 +199,7 @@ The documentation field of each element gives the same IDs (NFR09). The rows U7 
 | `bpmnlint:recommended` and `camunda-compat/camunda-cloud-8-6`, with the Zeebe schema loaded, as in the Web Modeler | 0 warnings. 1 report: `no-implicit-end` on the boundary event "Refund". This is a limit of the rule: it looks for the association only at the top level of the process, but the association is correctly inside "Take payment" |
 | Import with bpmn-js 17.11 | No import warnings |
 | Both forms with form-js 1.10 (schema version 16, Camunda 8.6) | Both render with no errors |
-| Deployment to the Camunda 8 cluster | Deployed with both forms to UWE Frenchay 2026 (dev, Camunda 8.9) on 20 Nov 2026 (6.1). Runs P1 to P8 in the Test mode of the Web Modeler, with the service tasks and the messages completed by hand until the workers exist: see [test-runs.md](../../task1-workers/test-runs.md) |
+| Deployment to the Camunda 8 cluster | Deployed with both forms to UWE Frenchay 2026 (dev, Camunda 8.9) on 20 Nov 2026 (6.1). Runs P1 to P8 in the Test mode of the Web Modeler, with the service tasks and the messages completed by hand, before the workers existed. The later runs with the job workers are in [test-runs.md](../../task1-workers/test-runs.md) |
 
 ## 13. How to run it in Camunda
 

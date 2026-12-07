@@ -50,16 +50,16 @@ The i* elements are in [model-content.md](../istar/model-content.md); its sectio
 
 ## 4. Design decisions
 
-The full decisions D1 to D7 and their reasons are in interactions.md, section 8. In short:
+The full decisions D1 to D9 and their reasons are in interactions.md, section 8. In short:
 
 1. One message for each business document that passes between organisations; screen steps and request-response pairs between a person and the network stay in the operational models. The figure is the happy path with no gateways; every decision is in the operational models (D1, tutor feedback of 9 Nov 2026).
 2. The notification service is a separate pool, so the delivery channel is visible (D3).
 3. The network pool has a lane for each of its parties, including the producers; the customer is a separate pool because customers are not members of the network; the producer messages are lane hand-overs (D9, tutor feedback of 9 Nov 2026).
-3. Producers are settled when the payment succeeds, not when the goods are delivered; the tutor is asked to confirm (D4).
-4. The data stores DS1 to DS4 are not drawn. Data objects were tried on 6 Nov 2026 and removed again: the brief does not ask for them and they overloaded the figure (D7).
-5. The lanes are named as organisational functions (Catalogue management, Order management, Finance and settlements, Quality and traceability, Community and sustainability); the IDs F01 to F05 are unchanged (processes.md, section 2).
-6. P12 Handle order issue is a group design decision: the sources cover cancellation before payment and food safety only, but a marketplace that takes payment for delivered goods needs a post-sale path, and consumer law gives a refund right in distance sales (D8).
-7. The BRF Network process is marked executable, its conditions are FEEL expressions and the amend-order event carries a job type only because Camunda Web Modeler requires one executable process per diagram. The strategic model is not deployed.
+4. Producers are settled when the payment succeeds, not when the goods are delivered; the tutor is asked to confirm (D4).
+5. The data stores DS1 to DS4 are not drawn. Data objects were tried on 6 Nov 2026 and removed again: the brief does not ask for them and they overloaded the figure (D7).
+6. The lanes are named as organisational functions (Catalogue management, Order management, Finance and settlements, Quality and traceability, Community and sustainability); the IDs F01 to F05 are unchanged (processes.md, section 2).
+7. P12 Handle order issue is a group design decision: the sources cover cancellation before payment and food safety only, but a marketplace that takes payment for delivered goods needs a post-sale path, and consumer law gives a refund right in distance sales (D8).
+8. The BRF Network process is marked executable only because Camunda Web Modeler requires one executable process per diagram. It has no conditions and no job types. The three call activities name the process IDs of the operational models: `process_order` (P04), `process_payment` (P05) and `settle_producer_payments` (P07). The strategic model is not deployed.
 
 ## 5. Checks
 
