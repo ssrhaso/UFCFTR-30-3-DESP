@@ -2,7 +2,7 @@
 
 **Authors:** Ishaq Modassir Mushtaq (the stories), Shamy (the requirements, the enabler stories and the traceability)
 **Task:** [#90](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/90), Criterion 2: analysis and planning
-**Status:** draft for review. The owners and the sprint capacity are set at sprint planning ([#94](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/94) and [#91](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/91)).
+**Status:** Task 1 submission version. The owners and the sprint capacity are set at sprint planning ([#94](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/94) and [#91](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/91)).
 
 ## 1. Purpose and scope
 

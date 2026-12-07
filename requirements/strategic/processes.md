@@ -2,7 +2,7 @@
 
 **Authors:** Shamy, Ishaq Modassir Mushtaq
 **Task:** [#80](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/80), Figure 1: strategic BPMN model
-**Status:** draft for review
+**Status:** Task 1 submission version
 
 ## 1. Purpose and scope
 

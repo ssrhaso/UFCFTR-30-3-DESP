@@ -2,7 +2,7 @@
 
 **Authors:** Royden Dias, Hasaan Ahmad. Section 3 starts from a draft by Ishaq Modassir Mushtaq.
 **Task:** [#81](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/81), Figure 1: strategic BPMN model
-**Status:** draft for review. Revised after the review of Thu 22 Oct 2026 (section 3.4)
+**Status:** Task 1 submission version. Revised after the review of Thu 22 Oct 2026 (section 3.4)
 
 ## 1. Purpose and scope
 

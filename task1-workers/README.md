@@ -1,7 +1,7 @@
 # Task 1 job workers
 
 **Task:** 6.1 Make the FN1 and FN2 diagrams executable in Camunda (parts a, d, e and f), and the job workers of the extra model P07 Settle producer payments (task 5.5)
-**Status:** draft. The job workers and the mock services are complete for all paths of FN1 and FN2. The test runs are in [test-runs.md](test-runs.md). The P07 workers pass the offline checks and the unit tests. They have not run on the cluster yet.
+**Status:** Task 1 submission version. The job workers and the mock services are complete for all paths of FN1 and FN2. The test runs are in [test-runs.md](test-runs.md). The P07 workers pass the offline checks and the unit tests. They have not run on the cluster yet.
 
 ## 1. Purpose
 

@@ -1,7 +1,7 @@
 # Traceability: Use Case 2 to the models
 
 **Task:** 4.5 ([#152](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/152)) fills the i* columns. 5.1 fills the operational BPMN column, and 6.1 fills the Camunda column. 7.5 checks the table before the Sprint 2 Review.
-**Status:** draft for review.
+**Status:** Task 1 submission version.
 
 ## 1. Purpose
 

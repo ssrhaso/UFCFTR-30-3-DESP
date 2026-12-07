@@ -2,7 +2,7 @@
 
 **Authors:** Shamy, Ishaq Modassir Mushtaq, Royden Dias
 **Task:** Figure 1, the strategic BPMN model of the enterprise (Sprint 1 criterion "Strategic BPMN Model")
-**Status:** refreshed on 6 Nov 2026 after a check against the BPMN 2.0 specification and Real-Life BPMN, chapter 3
+**Status:** Task 1 submission version. Refreshed on 6 Nov 2026 after a check against the BPMN 2.0 specification and Real-Life BPMN, chapter 3
 
 ![Figure 1: strategic BPMN model of the Bristol Regional Food Network marketplace](strategic.png)
 

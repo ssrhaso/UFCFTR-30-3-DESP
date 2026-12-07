@@ -2,7 +2,7 @@
 
 **Task:** 5.5 ([#167](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/167)), the extra operational model
 **Initial draft:** Royden Dias ([#168](https://github.com/ssrhaso/UFCFTR-30-3-DESP/pull/168)). **Refinements, DMN table, forms, layout and this document:** Hasaan Ahmad
-**Status:** for review. The values of the draft rules DR1 to DR7 (section 9) are proposals until the group agrees them.
+**Status:** Task 1 submission version. Section 9 gives the values of the draft rules DR1 to DR7 that the model uses.
 
 ![P07 Settle producer payments: operational BPMN model](settle-producer-payments.png)
 

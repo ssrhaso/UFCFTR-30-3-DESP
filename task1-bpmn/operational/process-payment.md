@@ -2,7 +2,7 @@
 
 **Task:** 5.4 ([#147](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/147)), part of 5.1 ([#144](https://github.com/ssrhaso/UFCFTR-30-3-DESP/issues/144))
 **Model:** Royden Dias ([#166](https://github.com/ssrhaso/UFCFTR-30-3-DESP/pull/166)). **First draft, refinement proposals, forms, layout and this document:** Hasaan Ahmad
-**Status:** for review. The values of S1 to S4 (section 9) are proposals until the group agrees them.
+**Status:** Task 1 submission version. Section 9 gives the values of S1 to S4 that the model uses.
 
 ![FN2 Process payment: operational BPMN model](process-payment.png)
 
